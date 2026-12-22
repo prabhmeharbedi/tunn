@@ -9,6 +9,7 @@ These services receive a request when the matching feature is used. As with any 
 | LRCLIB | A song plays | Title, artist, album, duration |
 | Spotify image servers | A Spotify song plays | Artwork address |
 | Apple iTunes Search | An Apple Music song plays, or you search | Title and artist, or your search |
+| GitHub | Once a day, or when you click **Check Now** | Nothing about you or your music. Turn it off with **Tell me about new versions** in the App settings |
 
 Song Films are drawn on your Mac. Nothing is sent to make them.
 

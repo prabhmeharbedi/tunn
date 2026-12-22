@@ -64,7 +64,7 @@ private func processInstructions() -> Double {
         music.artwork = ProcessInfo.processInfo.environment["TUNN_COVER"].flatMap { NSImage(contentsOfFile: $0) }
         let audio = AudioSyncEngine()
         music.films.bind(settings: settings, music: music, lyrics: lyrics)
-        let view = StudioDashboardView(settings: settings, music: music, lyrics: lyrics, audio: audio, overlays: OverlayWindowManager())
+        let view = StudioDashboardView(settings: settings, music: music, lyrics: lyrics, audio: audio, overlays: OverlayWindowManager(), updates: UpdateChecker())
         let size = CGSize(width: 3440, height: 1300)
         let window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

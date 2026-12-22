@@ -76,6 +76,8 @@ cat > "${STAGE_BUNDLE}/Contents/Info.plist" << 'EOF'
     <string>__VERSION__</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Made by Prabhmehar Bedi. Free and open source, GPL-3.0.</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.2</string>
     <key>NSHighResolutionCapable</key>

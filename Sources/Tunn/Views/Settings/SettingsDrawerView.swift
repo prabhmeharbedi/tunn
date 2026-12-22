@@ -17,6 +17,7 @@ struct SettingsDrawerView: View {
     @ObservedObject var lyrics: LyricsService
     @ObservedObject var audio: AudioSyncEngine
     let overlays: OverlayWindowManager
+    let updates: UpdateChecker
     let isLightUI: Bool
 
     @State private var tab: SettingsTab = .look
@@ -36,7 +37,7 @@ struct SettingsDrawerView: View {
                     case .sound: SoundSettingsView(settings: settings, audio: audio, theme: theme)
                     case .desktop: DesktopSettingsView(settings: settings, overlays: overlays, theme: theme)
                     case .party: PartySettingsView(settings: settings, party: overlays.party, hue: overlays.party.hue, theme: theme)
-                    case .app: GeneralSettingsView(settings: settings, music: music, audio: audio, theme: theme)
+                    case .app: GeneralSettingsView(settings: settings, music: music, audio: audio, updates: updates, theme: theme)
                     }
                 }
                 .padding(.horizontal, 16)

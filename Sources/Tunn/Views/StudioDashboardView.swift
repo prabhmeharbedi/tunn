@@ -7,6 +7,7 @@ struct StudioDashboardView: View {
     @ObservedObject var lyrics: LyricsService
     @ObservedObject var audio: AudioSyncEngine
     @ObservedObject var overlays: OverlayWindowManager
+    let updates: UpdateChecker
     var onFinishOnboarding: () -> Void = {}
 
     @State private var showSettings: Bool = false
@@ -47,6 +48,7 @@ struct StudioDashboardView: View {
                             // Top-Center Floating Liquid Glass Backdrop Mode Pill (1-click switching!)
                             VStack(spacing: 8) {
                                 topBackdropGlassPill
+                                UpdateNotice(updates: updates, ink: uiInk, isLight: isLightUI)
                             }
 
                             HStack {
@@ -84,7 +86,7 @@ struct StudioDashboardView: View {
                 if showSettings {
                     SettingsDrawerView(
                         settings: settings, music: music, lyrics: lyrics, audio: audio, overlays: overlays,
-                        isLightUI: isLightUI
+                        updates: updates, isLightUI: isLightUI
                     )
                         .frame(width: 350)
                         .frame(maxHeight: .infinity)

@@ -28,6 +28,10 @@ Download the DMG from the [latest release](https://github.com/prabhmeharbedi/tun
 
 You do this once for each version you install. Only do it for a copy from this page.
 
+### Update
+
+Tunn tells you when a new version is out. Click **Download**, quit Tunn, then drag the new copy into Applications and replace the old one. Your settings stay. macOS may ask for the same permissions again.
+
 ### Build from source
 
 You need macOS 14.2 or later, the Xcode Command Line Tools (`xcode-select --install`) with the macOS 26 SDK, and the Spotify or Apple Music desktop app.
@@ -110,6 +114,8 @@ From any app:
 Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), or look at the [open issues](https://github.com/prabhmeharbedi/tunn/issues). [SYNC.md](SYNC.md) covers how timing works.
 
 ## License
+
+Made by [Prabhmehar Bedi](https://prabhmeharbedi.in).
 
 [GPL-3.0](LICENSE). You can use, change and share Tunn. If you distribute a changed version, you must share its source under the same license.
 

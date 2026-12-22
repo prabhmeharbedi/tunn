@@ -14,6 +14,7 @@ final class AppCoordinator: ObservableObject {
     let overlays = OverlayWindowManager()
     let hotKeys = GlobalHotKeyManager()
     let playerKeys = PlayerKeys()
+    let updates = UpdateChecker()
 
     private var hasStarted = false
     private var hasStartedServices = false
@@ -73,6 +74,7 @@ final class AppCoordinator: ObservableObject {
         music.start(settings: settings)
         audio.bind(settings: settings, musicMonitor: music)
         music.films.bind(settings: settings, music: music, lyrics: lyrics)
+        updates.start(settings: settings)
 
         // These two take effect immediately, not at the next play or pause.
         settings.$keepScreenAwake.dropFirst().removeDuplicates()
@@ -88,6 +90,7 @@ final class AppCoordinator: ObservableObject {
     func shutdown() {
         hotKeys.unregisterAll()
         playerKeys.stop()
+        updates.stop()
         audio.stopTapAndFX(waitUntilDone: true)
         music.stop()
     }
@@ -142,6 +145,7 @@ struct TunnApp: App {
                 lyrics: coordinator.lyrics,
                 audio: coordinator.audio,
                 overlays: coordinator.overlays,
+                updates: coordinator.updates,
                 onFinishOnboarding: { coordinator.finishOnboarding() }
             )
             .onAppear {
@@ -211,6 +215,7 @@ struct TunnApp: App {
 
             Divider()
 
+            UpdateMenuItem(updates: coordinator.updates)
             Button("Open Tunn Studio...") {
                 openWindow(id: "studio")
                 NSApp.activate(ignoringOtherApps: true)

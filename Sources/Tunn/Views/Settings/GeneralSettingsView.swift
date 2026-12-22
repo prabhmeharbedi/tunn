@@ -4,6 +4,7 @@ struct GeneralSettingsView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var music: MusicMonitor
     @ObservedObject var audio: AudioSyncEngine
+    let updates: UpdateChecker
     let theme: SettingsTheme
 
     @State private var opensAtLogin = LoginItem.isEnabled
@@ -37,13 +38,7 @@ struct GeneralSettingsView: View {
             Text("These work while a Tunn window is in front.")
                 .font(.caption).foregroundStyle(theme.ink.opacity(0.65))
         }
-        SettingsCard(title: "About", theme: theme) {
-            Text("Tunn \(AppInfo.version)")
-            Text("No account, no analytics. Song details are sent to the lyrics and artwork services you use. Audio never leaves this Mac.")
-                .font(.caption)
-                .foregroundStyle(theme.ink.opacity(0.65))
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        AboutView(settings: settings, updates: updates, theme: theme)
     }
 
     private func setLoginItem(_ enabled: Bool) {

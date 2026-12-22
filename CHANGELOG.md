@@ -12,6 +12,8 @@
 - Welcome screen that explains each macOS permission before it is requested.
 - Settings for features that had no controls: 12 edge light styles, light shape and speed, displays, mini-player styles, desktop lyric placement, wallpaper blur and Standby.
 - Open at login.
+- A notice when a new version is out, with a switch to turn it off.
+- An About section with the project's links and credits.
 - VoiceOver labels, adjustable scrubbers and Reduce Motion support. A warning on the flashing light style.
 
 ### Fixed

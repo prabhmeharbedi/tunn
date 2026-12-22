@@ -9,6 +9,7 @@ final class AppSettings: ObservableObject {
 
     // No player or audio access is requested until the welcome screen is finished.
     @Published var hasCompletedOnboarding: Bool = false { didSet { save() } }
+    @Published var checksForUpdates: Bool = true { didSet { save() } }
 
     // Lighting (glows around Tunn app window; whole-monitor glow is separate opt-in)
     @Published var edgeLightEnabled: Bool = true { didSet { save() } }
@@ -207,6 +208,7 @@ final class AppSettings: ObservableObject {
 
     private static let fields: [Field] = [
         field("hasCompletedOnboarding", \.hasCompletedOnboarding),
+        field("checksForUpdates", \.checksForUpdates),
         field("edgeLightEnabled", \.edgeLightEnabled),
         field("wholeScreenEdgeLight", \.wholeScreenEdgeLight),
         field("edgeStyle", \.edgeStyle),

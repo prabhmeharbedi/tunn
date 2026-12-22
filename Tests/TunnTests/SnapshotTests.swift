@@ -24,6 +24,8 @@ private let snapshotDirectory = ProcessInfo.processInfo.environment["TUNN_SNAPSH
     let lyrics = LyricsService(cacheRoot: folder.appendingPathComponent("cache"))
     let audio = AudioSyncEngine()
     let overlays = OverlayWindowManager()
+    let updates = UpdateChecker(current: "1.1.0", store: store) { "v1.2.0" }
+    await updates.check()
 
     // Offscreen capture cannot draw Liquid Glass, so each tab is drawn on a plain background.
     for isLight in [false, true] {
@@ -34,16 +36,16 @@ private let snapshotDirectory = ProcessInfo.processInfo.environment["TUNN_SNAPSH
             (.sound, AnyView(SoundSettingsView(settings: settings, audio: audio, theme: theme))),
             (.desktop, AnyView(DesktopSettingsView(settings: settings, overlays: overlays, theme: theme))),
             (.party, AnyView(PartySettingsView(settings: settings, party: overlays.party, hue: overlays.party.hue, theme: theme))),
-            (.app, AnyView(GeneralSettingsView(settings: settings, music: music, audio: audio, theme: theme)))
+            (.app, AnyView(GeneralSettingsView(settings: settings, music: music, audio: audio, updates: updates, theme: theme)))
         ]
         for (tab, content) in tabs {
             let page = VStack(alignment: .leading, spacing: 14) { content }
                 .padding(16)
                 .toggleStyle(SettingsToggleStyle())
-                .frame(width: 336, height: 1100, alignment: .top)
+                .frame(width: 336, height: 1250, alignment: .top)
                 .background(isLight ? Color(white: 0.95) : Color(white: 0.08))
                 .environment(\.colorScheme, isLight ? .light : .dark)
-            try await write(page, size: CGSize(width: 336, height: 1100),
+            try await write(page, size: CGSize(width: 336, height: 1250),
                             to: folder.appendingPathComponent("\(tab.rawValue)-\(isLight ? "light" : "dark").png"))
         }
     }
