@@ -1,0 +1,18 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: What happened, description: Include what you expected and the steps to repeat it.}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Tunn version, description: Settings → App → About}
+    validations: {required: true}
+  - type: input
+    attributes: {label: macOS version and Mac model}
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: Music player, options: [Spotify, Apple Music, Both, Not related]}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Song, description: For lyric problems, give the title, artist and album.}

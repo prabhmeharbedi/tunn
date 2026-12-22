@@ -1,0 +1,38 @@
+# Changelog
+
+## 1.1.0
+
+### Added
+- Party Mode: lyrics and visuals fill a TV connected by cable or AirPlay, with a new look for every song.
+- Philips Hue lights that take the album's colors and follow the beat during a party.
+- Song Film: the album cover turned into five kinds of moving picture that follow the music. Save one as an MP4, full length or as a 30-second vertical clip.
+- Keyboard shortcuts for play, pause, skip, seek, volume, full screen, Party Mode, stages and lyric styles.
+- A script that builds a DMG.
+- GPL-3.0 license.
+- Welcome screen that explains each macOS permission before it is requested.
+- Settings for features that had no controls: 12 edge light styles, light shape and speed, displays, mini-player styles, desktop lyric placement, wallpaper blur and Standby.
+- Open at login.
+- VoiceOver labels, adjustable scrubbers and Reduce Motion support. A warning on the flashing light style.
+
+### Fixed
+- The app does about half the work it did before while a song plays, or less, so it no longer stutters on large screens.
+- Long lyric lines no longer overlap each other.
+- The cover and lyrics stay together in the middle of wide screens.
+- Pausing Apple Music no longer switches to a paused song in Spotify.
+- Covers for Apple Music songs are only used if the title and artist match.
+- Lyrics and covers load by themselves once the network is back.
+- The stage says when macOS blocks access to the player, or when a song has no synced lyrics.
+- Opening a second copy of the app shows the one that is already running.
+- Audio FX and beat sync now start, stop and update as soon as you change them. Before, they needed a relaunch or Reconnect.
+- Audio FX now affects only the music player. It could previously process all system sound, including calls.
+- Audio follows you when you switch speakers or headphones.
+- The player is no longer left muted if the effects engine fails to start.
+- Audio FX settings are saved. One unreadable setting no longer resets all the others.
+- Changing the lyric position moves the desktop lyrics. Wallpapers close when a monitor is unplugged.
+- Settings text is readable in the light theme.
+
+### Changed
+- "Slowed + Reverb" and "Nightcore" are now "Deep + Reverb" and "Bright + High". They change pitch, not tempo.
+
+### Removed
+- Music videos. They were unreliable.

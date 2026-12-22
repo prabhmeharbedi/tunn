@@ -1,0 +1,11 @@
+.build/
+.swiftpm/
+*.app
+*.zip
+*.dmg
+DerivedData/
+xcuserdata/
+.DS_Store
+.claude/
+.env*
+dist/

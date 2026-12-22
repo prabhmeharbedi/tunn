@@ -1,0 +1,18 @@
+name: Release
+# Pushing a tag like v1.2.0 builds the DMG and puts it in a draft release. Check the draft, then publish it.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  dmg:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/test.sh
+      - run: TUNN_VERSION="${GITHUB_REF_NAME#v}" ./scripts/make-dmg.sh
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.sha256 --draft --verify-tag --title "Tunn ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

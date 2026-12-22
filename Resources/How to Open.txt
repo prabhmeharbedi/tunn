@@ -1,0 +1,13 @@
+HOW TO OPEN TUNN
+
+Tunn is free and open source. It is not notarized by Apple, so macOS blocks it the first time.
+
+1. Drag Tunn into Applications.
+2. Open Tunn. macOS shows a warning. Click Done. Do not click Move to Trash.
+3. Open System Settings, then Privacy & Security. Scroll down to Security.
+4. Next to the Tunn message, click Open Anyway. Enter your password and confirm.
+
+You do this once for each version you install. The button is only there for about an hour after step 2.
+If it is missing, open Tunn again.
+
+Only do this for a copy you downloaded from the project's own GitHub page.
