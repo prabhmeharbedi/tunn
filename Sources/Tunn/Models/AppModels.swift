@@ -82,7 +82,7 @@ struct LyricLine: Identifiable, Equatable {
     let words: [LyricWord]
 }
 
-// MARK: - Lighting Styles (Lumn + Velour combined)
+// MARK: - Lighting Styles
 
 enum EdgeLightStyle: String, CaseIterable, Identifiable, Codable {
     case ribbon = "Ribbon"
@@ -118,7 +118,7 @@ enum EdgeLightStyle: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-// MARK: - Kinetic Lyric Styles (Verci + Velour + Verse combined)
+// MARK: - Kinetic Lyric Styles
 
 enum LyricStyle: String, CaseIterable, Identifiable, Codable {
     case ship3D = "Ship (3D Wall)"

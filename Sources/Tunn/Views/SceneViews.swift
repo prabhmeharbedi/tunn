@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - 1. Full-Screen Album Takeover (⌃⌥Space — Velour Feature)
+// MARK: - 1. Full-Screen Album Takeover (⌃⌥Space)
 
 struct FullScreenSceneView: View {
     @ObservedObject var settings: AppSettings
@@ -181,7 +181,7 @@ struct FullScreenSceneView: View {
     }
 }
 
-// MARK: - 2. Ambient Standby / Lock Screen Scene (⌃⌥L — Verci + Velour)
+// MARK: - 2. Ambient Standby / Lock Screen Scene (⌃⌥L)
 
 struct StandbyLockSceneView: View {
     @ObservedObject var settings: AppSettings
@@ -297,7 +297,7 @@ struct StandbyLockSceneView: View {
     }
 }
 
-// MARK: - 3. Live Song Wallpaper & Clean Desktop Cloak (Velour Feature)
+// MARK: - 3. Live Song Wallpaper & Clean Desktop Cloak
 
 struct LiveWallpaperView: View {
     @ObservedObject var settings: AppSettings
