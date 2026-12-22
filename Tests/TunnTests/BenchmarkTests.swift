@@ -46,7 +46,13 @@ private func processInstructions() -> Double {
     let name = "TunnTests." + UUID().uuidString
     let store = try #require(UserDefaults(suiteName: name))
     defer { store.removePersistentDomain(forName: name) }
-    let raw = (0..<(Int(ProcessInfo.processInfo.environment["TUNN_BENCH_LINES"] ?? "") ?? 60)).map { String(format: "[%02d:%02d.00]तेरी आँखों में दिखता है सारा जहाँ number \($0)", $0 * 3 / 60, $0 * 3 % 60) }.joined(separator: "\n")
+    let lineCount = Int(ProcessInfo.processInfo.environment["TUNN_BENCH_LINES"] ?? "") ?? 60
+    let lines: [String] = (0..<lineCount).map { (index: Int) -> String in
+        let seconds = index * 3
+        let time = String(format: "[%02d:%02d.00]", seconds / 60, seconds % 60)
+        return time + "तेरी आँखों में दिखता है सारा जहाँ number \(index)"
+    }
+    let raw = lines.joined(separator: "\n")
     runAppLoop()
     defer { stopAppLoop() }
     for item in try #require(requested).split(separator: ",") {
