@@ -4,6 +4,7 @@ private enum ProjectLink {
     static let source = URL(string: "https://github.com/prabhmeharbedi/tunn")!
     static let problem = URL(string: "https://github.com/prabhmeharbedi/tunn/issues/new/choose")!
     static let changes = URL(string: "https://github.com/prabhmeharbedi/tunn/blob/main/CHANGELOG.md")!
+    static let instagram = URL(string: "https://www.instagram.com/prabhmeharbedi/")!
     static let linkedIn = URL(string: "https://www.linkedin.com/in/prabhmeharbedi/")!
     static let lyrics = URL(string: "https://lrclib.net")!
 }
@@ -30,6 +31,7 @@ struct AboutView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Made by Prabhmehar Bedi").font(.system(size: 13, weight: .semibold))
                 HStack(spacing: 14) {
+                    link("Instagram", ProjectLink.instagram)
                     link("LinkedIn", ProjectLink.linkedIn)
                 }
             }

@@ -13,12 +13,12 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: ./scripts/test.sh
   package:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: ./build.sh --no-install --universal
       - run: lipo Tunn.app/Contents/MacOS/Tunn -verify_arch arm64 x86_64
