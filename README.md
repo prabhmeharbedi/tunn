@@ -115,7 +115,7 @@ Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](C
 
 ## License
 
-Made by [Prabhmehar Bedi](https://prabhmeharbedi.in).
+Made by Prabhmehar Bedi · [LinkedIn](https://www.linkedin.com/in/prabhmeharbedi/)
 
 [GPL-3.0](LICENSE). You can use, change and share Tunn. If you distribute a changed version, you must share its source under the same license.
 
