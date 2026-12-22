@@ -113,7 +113,7 @@ struct StudioDashboardView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: settings.hasCompletedOnboarding)
         .preferredColorScheme(settings.appearanceMode == .light ? .light : .dark)
-        .frame(minWidth: 420, minHeight: 500)
+        .frame(minWidth: 640, minHeight: 500)
         .onAppear {
             bumpHUD()
         }
