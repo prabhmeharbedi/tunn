@@ -22,7 +22,10 @@ struct AboutView: View {
                     .frame(width: 52, height: 52)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Tunn").font(.system(size: 18, weight: .bold))
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("Tunn").font(.system(size: 18, weight: .bold))
+                        note("say it like “tune”")
+                    }
                     note("Lyrics, light and living artwork for the music on your Mac.")
                 }
             }

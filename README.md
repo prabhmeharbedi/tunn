@@ -1,5 +1,7 @@
 <h1 align="center">Tunn</h1>
 
+<p align="center"><em>Say it like “tune”.</em></p>
+
 <p align="center">Synced lyrics, ambient light and living artwork for the music playing on your Mac.<br>A free, native macOS app for Spotify and Apple Music.</p>
 
 <p align="center">

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The About section says how to pronounce Tunn: like “tune”.
+
 ## 1.1.0
 
 ### Added
