@@ -257,8 +257,8 @@ struct InterludeBreathingDotsView: View {
     let fontDesign: Font.Design
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+        LiveTimeline(fps: 30, isPlaying: true) { date in
+            let t = date.timeIntervalSinceReferenceDate
             let beat = CGFloat(audio.beatPulse)
             let dotSize = max(10, fontSize * 0.28)
 

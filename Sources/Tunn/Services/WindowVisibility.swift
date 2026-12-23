@@ -42,6 +42,8 @@ private struct WindowSightReader: NSViewRepresentable {
     }
 
     final class SightView: NSView {
+        private static let settleTime = Duration.seconds(1)
+
         var onChange: ((Bool) -> Void)?
         private var observer: NSObjectProtocol?
 
@@ -53,6 +55,12 @@ private struct WindowSightReader: NSViewRepresentable {
                 forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.report() }
+            }
+            // A window that opens out of sight, on another desktop for example, never sends a change.
+            Task { [weak self] in
+                try? await Task.sleep(for: Self.settleTime)
+                guard let self, self.window?.isVisible == true else { return }
+                self.report()
             }
         }
 

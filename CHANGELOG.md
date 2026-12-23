@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
+- Uses far less processor time while a song is paused or Tunn is out of sight.
+- No more short freeze when a new song's lyrics load.
 - The About section says how to pronounce Tunn: like “tune”.
 
 ## 1.1.0

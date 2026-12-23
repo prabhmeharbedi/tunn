@@ -31,6 +31,7 @@ struct ContinuousRollingLyricsSheet: View, Equatable {
 
     /// Lines this far from the sung one exist as views. The rest only hold their place.
     private static let mounted = -3...6
+    private static let lineHeight: CGFloat = 1.2
 
     private struct MeasuredRows {
         var layout = ""
@@ -210,8 +211,14 @@ struct ContinuousRollingLyricsSheet: View, Equatable {
 
     /// SwiftUI walks every mounted word on every frame, so a whole song of them made the app lag.
     private func placeholderHeight(_ index: Int, layout: String) -> CGFloat? {
-        guard !userBrowsing, measured.layout == layout, !Self.mounted.contains(index - focusIndex) else { return nil }
-        return measured.heights[index]
+        guard !userBrowsing, !Self.mounted.contains(index - focusIndex) else { return nil }
+        // Building a whole new song just to measure it froze the window for several frames.
+        return (measured.layout == layout ? measured.heights[index] : nil) ?? unmeasuredHeight
+    }
+
+    /// About the height of a line that fits on one row. Lines are measured when they come near, while still out of sight.
+    private var unmeasuredHeight: CGFloat {
+        heroFontSize * Self.lineHeight + 2 * max(4, fontSize * 0.10)
     }
 
     private func remember(_ height: CGFloat, row: Int, layout: String) {

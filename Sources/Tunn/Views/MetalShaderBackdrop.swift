@@ -133,6 +133,7 @@ struct MetalShaderBackdropView: NSViewRepresentable {
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
         func draw(in view: MTKView) {
+            guard WindowVisibility.isVisible(view.window) else { return }
             guard let pipeline = pipelineState,
                   let queue = commandQueue,
                   let drawable = view.currentDrawable,

@@ -318,8 +318,8 @@ struct KineticLyricsView: View {
         }
         let revealed = pieces.joined(separator: " ")
 
-        return TimelineView(.animation(minimumInterval: 1.0 / 12.0)) { timeline in
-            let blink = Int(timeline.date.timeIntervalSinceReferenceDate * 2.4) % 2 == 0
+        return LiveTimeline(fps: 12, isPlaying: music.isPlaying) { date in
+            let blink = Int(date.timeIntervalSinceReferenceDate * 2.4) % 2 == 0
             HStack(spacing: 6) {
                 Text(revealed.isEmpty ? " " : revealed)
                     .font(.system(size: fontSize * 0.86, weight: .medium, design: .monospaced))

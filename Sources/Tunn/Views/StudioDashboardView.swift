@@ -267,6 +267,7 @@ struct StudioDashboardView: View {
                 StageScrubberBar(
                     timeline: music.timeline,
                     duration: music.currentTrack.duration,
+                    isPlaying: music.isPlaying,
                     ink: uiInk,
                     onSeek: { music.seek(to: $0) }
                 )
@@ -355,19 +356,25 @@ struct StudioDashboardView: View {
 private struct StageScrubberBar: View {
     let timeline: PlaybackTimeline
     let duration: Double
+    let isPlaying: Bool
     let ink: Color
     let onSeek: (Double) -> Void
+
+    @State private var pausedPosition: Double?
 
     /// The bar moves less than a pixel at a time, so it does not need to follow every step of the song.
     private static let steps = 4.0
 
     var body: some View {
-        LiveTimeline(fps: Self.steps, isPlaying: true) { _ in bar }
+        LiveTimeline(fps: Self.steps, isPlaying: isPlaying) { _ in bar(at: isPlaying ? timeline.position : pausedPosition ?? timeline.position) }
+            // A paused song only moves when someone seeks.
+            .onReceive(timeline.$position) { if !isPlaying, pausedPosition != $0 { pausedPosition = $0 } }
+            .onChange(of: isPlaying) { pausedPosition = timeline.position }
     }
 
-    private var bar: some View {
+    private func bar(at position: Double) -> some View {
         GeometryReader { geo in
-            let pct = duration > 0 ? min(1, max(0, timeline.position / duration)) : 0
+            let pct = duration > 0 ? min(1, max(0, position / duration)) : 0
             ZStack(alignment: .leading) {
                 Capsule().fill(ink.opacity(0.18)).frame(height: 3)
                 Capsule()
@@ -383,7 +390,7 @@ private struct StageScrubberBar: View {
                         onSeek(ratio * duration)
                     }
             )
-            .playbackPositionAccessibility(position: timeline.position, duration: duration, onSeek: onSeek)
+            .playbackPositionAccessibility(position: position, duration: duration, onSeek: onSeek)
         }
     }
 }

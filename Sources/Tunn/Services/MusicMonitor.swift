@@ -38,8 +38,11 @@ final class MusicMonitor: ObservableObject {
     private var pollTimer: Timer?
     private var smoothTimer: Timer?
     private var distributedObservers: [NSObjectProtocol] = []
+    private var sightObserver: NSObjectProtocol?
+    private var lastPoll: CFTimeInterval = 0
     private var clock = PlaybackClock()
     private var pollInFlight = false
+    private var needsAnotherPoll = false
     private var controlGeneration = 0
     private var lastArtworkKey: String = ""
     private var artworkTask: Task<Void, Never>?
@@ -72,7 +75,7 @@ final class MusicMonitor: ObservableObject {
         pollTimer?.invalidate()
         let pTimer = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                self?.pollNow()
+                self?.pollIfDue()
             }
         }
         pTimer.tolerance = 0.15
@@ -84,15 +87,23 @@ final class MusicMonitor: ObservableObject {
         for obs in distributedObservers { dnc.removeObserver(obs) }
         distributedObservers = [
             dnc.addObserver(forName: NSNotification.Name("com.spotify.client.PlaybackStateChanged"), object: nil, queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.pollNow() }
+                Task { @MainActor in self?.playerChanged() }
             },
             dnc.addObserver(forName: NSNotification.Name("com.apple.Music.playerInfo"), object: nil, queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.pollNow() }
+                Task { @MainActor in self?.playerChanged() }
             },
             dnc.addObserver(forName: NSNotification.Name("com.apple.iTunes.playerInfo"), object: nil, queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.pollNow() }
+                Task { @MainActor in self?.playerChanged() }
             }
         ]
+
+        // Catch up at once when a window comes back into sight.
+        sightObserver.map(NotificationCenter.default.removeObserver)
+        sightObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didChangeOcclusionStateNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.windowSightChanged() }
+        }
 
         smoothTimer?.invalidate()
         let sTimer = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
@@ -111,13 +122,20 @@ final class MusicMonitor: ObservableObject {
         let dnc = DistributedNotificationCenter.default()
         for obs in distributedObservers { dnc.removeObserver(obs) }
         distributedObservers.removeAll()
+        sightObserver.map(NotificationCenter.default.removeObserver)
+        sightObserver = nil
         releaseSleepAssertion()
     }
 
     private func tickSmoothPosition() {
         // With no window to see, the once-a-second check of the player is enough.
         guard isPlaying, WindowVisibility.isAnyWindowVisible else { return }
-        playbackPosition = clock.position(at: CACurrentMediaTime(), duration: currentTrack.duration)
+        playbackPosition = currentPosition
+    }
+
+    /// Where the song is now. `playbackPosition` stands still while no window can be seen.
+    private var currentPosition: Double {
+        clock.position(at: CACurrentMediaTime(), duration: currentTrack.duration)
     }
 
     func updateKeepAwake() {
@@ -156,7 +174,7 @@ final class MusicMonitor: ObservableObject {
 
     func testSpotifyPermission() {
         scriptQueue.async { [weak self] in
-            let status = Self.checkAppAutomation(bundleID: "com.spotify.client", script: """
+            let status = Self.checkAppAutomation(bundleID: Self.spotifyID, script: """
             tell application "Spotify" to get player state as string
             """)
             DispatchQueue.main.async {
@@ -168,7 +186,7 @@ final class MusicMonitor: ObservableObject {
 
     func testAppleMusicPermission() {
         scriptQueue.async { [weak self] in
-            let status = Self.checkAppAutomation(bundleID: "com.apple.Music", script: """
+            let status = Self.checkAppAutomation(bundleID: Self.musicID, script: """
             tell application "Music" to get player state as string
             """)
             DispatchQueue.main.async {
@@ -178,14 +196,20 @@ final class MusicMonitor: ObservableObject {
         }
     }
 
+    private nonisolated static let spotifyID = "com.spotify.client"
+    private nonisolated static let musicID = "com.apple.Music"
+
+    private nonisolated static func isRunning(_ bundleID: String) -> Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty
+    }
+
     static func openPlayer(bundleID: String) {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 
     private nonisolated static func checkAppAutomation(bundleID: String, script: String) -> AutomationStatus {
-        let running = NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == bundleID }
-        guard running else { return .notRunning }
+        guard isRunning(bundleID) else { return .notRunning }
         var errorDict: NSDictionary?
         let appleScript = NSAppleScript(source: script)
         let result = appleScript?.executeAndReturnError(&errorDict)
@@ -209,9 +233,40 @@ final class MusicMonitor: ObservableObject {
         var hasFailure = false
     }
 
+    /// Players announce play, pause and new songs themselves. Asking is for seeking, and for anything they leave out.
+    nonisolated static func pollInterval(isPlaying: Bool, isVisible: Bool) -> CFTimeInterval {
+        guard isVisible else { return 5 }
+        return isPlaying ? 1 : 2
+    }
+
+    private func windowSightChanged() {
+        guard WindowVisibility.isAnyWindowVisible else { return }
+        if currentTrack.source != .none { playbackPosition = currentPosition }
+        pollIfDue()
+    }
+
+    private func pollIfDue() {
+        let interval = Self.pollInterval(isPlaying: isPlaying, isVisible: WindowVisibility.isAnyWindowVisible)
+        // The timer runs once a second and may be a little early.
+        guard CACurrentMediaTime() - lastPoll >= interval - 0.3 else { return }
+        pollNow()
+    }
+
+    /// The player announced a change, so nothing remembered about its song can be trusted.
+    private func playerChanged() {
+        scriptQueue.async {
+            Self.spotifyQuery.known = nil
+            Self.musicQuery.known = nil
+        }
+        // An answer already on its way may be from before the change.
+        needsAnotherPoll = pollInFlight
+        pollNow()
+    }
+
     func pollNow() {
         guard !pollInFlight else { return }
         pollInFlight = true
+        lastPoll = CACurrentMediaTime()
         let generation = controlGeneration
         let current = currentTrack.source
         scriptQueue.async { [weak self] in
@@ -224,139 +279,115 @@ final class MusicMonitor: ObservableObject {
                     return
                 }
                 self.applyPollResult(res)
+                if self.needsAnotherPoll {
+                    self.needsAnotherPoll = false
+                    self.pollNow()
+                }
             }
         }
     }
 
-    // Pre-compiled AppleScripts reused strictly on `scriptQueue` — eliminates 3×/sec OSA recompilation & .sdef IPC!
-    private nonisolated(unsafe) static var compiledSpotifyScript: NSAppleScript?
-    private nonisolated(unsafe) static var compiledMusicScript: NSAppleScript?
+    // MARK: - Asking a player
 
-    private nonisolated static func getSpotifyScript() -> NSAppleScript? {
-        if let cached = compiledSpotifyScript { return cached }
-        let source = """
-        tell application "Spotify"
-            set pState to (player state as string)
-            if pState is "stopped" then return "STOPPED"
-            set tID to id of current track
-            set tName to name of current track
-            set tArtist to artist of current track
-            set tAlbum to album of current track
-            set tDur to duration of current track
-            set tArt to artwork url of current track
-            set tPos to player position
-            return pState & "|||" & tID & "|||" & tName & "|||" & tArtist & "|||" & tAlbum & "|||" & (tDur as string) & "|||" & tArt & "|||" & (tPos as string)
-        end tell
-        """
-        let script = NSAppleScript(source: source)
-        var err: NSDictionary?
-        if script?.compileAndReturnError(&err) == true {
-            compiledSpotifyScript = script
+    private typealias Candidate = (track: TrackInfo, isPlaying: Bool, position: Double, time: CFTimeInterval)
+
+    /// Every property is a separate message to the player, so the details are only read again for a new song.
+    /// Used only on `scriptQueue`.
+    private struct PlayerQuery {
+        let app: String
+        let bundleID: String
+        let source: MusicSource
+        let idPrefix: String
+        let idProperty: String
+        let hasArtworkURL: Bool
+
+        var briefScript: NSAppleScript?
+        var detailScript: NSAppleScript?
+        var known: TrackInfo?
+        var knownSince: CFTimeInterval = 0
+
+        static let spotify = PlayerQuery(app: "Spotify", bundleID: MusicMonitor.spotifyID, source: .spotify,
+                                         idPrefix: "sp:", idProperty: "id", hasArtworkURL: true)
+        static let music = PlayerQuery(app: "Music", bundleID: MusicMonitor.musicID, source: .appleMusic,
+                                       idPrefix: "am:", idProperty: "persistent ID", hasArtworkURL: false)
+
+        var isRunning: Bool { MusicMonitor.isRunning(bundleID) }
+
+        var briefSource: String {
+            """
+            tell application "\(app)"
+                set pState to (player state as string)
+                if pState is "stopped" then return "STOPPED"
+                set tID to \(idProperty) of current track
+                return pState & "|||" & tID & "|||" & (player position as string)
+            end tell
+            """
         }
-        return script
+
+        var detailSource: String {
+            """
+            tell application "\(app)"
+                set tID to \(idProperty) of current track
+                set tDur to duration of current track
+                set tArt to \(hasArtworkURL ? "artwork url of current track" : "\"\"")
+                return tID & "|||" & (tDur as string) & "|||" & tArt & "|||" & (name of current track) & "|||" & (artist of current track) & "|||" & (album of current track)
+            end tell
+            """
+        }
     }
 
-    private nonisolated static func getMusicScript() -> NSAppleScript? {
-        if let cached = compiledMusicScript { return cached }
-        let source = """
-        tell application "Music"
-            set pState to (player state as string)
-            if pState is "stopped" then return "STOPPED"
-            set tID to persistent ID of current track
-            set tName to name of current track
-            set tArtist to artist of current track
-            set tAlbum to album of current track
-            set tDur to duration of current track
-            set tPos to player position
-            return pState & "|||" & tID & "|||" & tName & "|||" & tArtist & "|||" & tAlbum & "|||" & (tDur as string) & "|||" & (tPos as string)
-        end tell
-        """
-        let script = NSAppleScript(source: source)
-        var err: NSDictionary?
-        if script?.compileAndReturnError(&err) == true {
-            compiledMusicScript = script
+    private nonisolated(unsafe) static var spotifyQuery = PlayerQuery.spotify
+    private nonisolated(unsafe) static var musicQuery = PlayerQuery.music
+
+    /// A song's details can arrive late or change (Spotify switches between audio and video), so they are read again now and then.
+    private nonisolated static let detailLifetime: CFTimeInterval = 10
+
+    private nonisolated static func run(_ script: inout NSAppleScript?, source: String) throws -> String {
+        var error: NSDictionary?
+        let ready = script ?? NSAppleScript(source: source)
+        script = ready
+        if let text = ready?.executeAndReturnError(&error).stringValue { return text }
+        script = nil
+        throw ScriptFailure(isPermissionDenied: error?[NSAppleScript.errorNumber] as? Int == -1743)
+    }
+
+    private struct ScriptFailure: Error { let isPermissionDenied: Bool }
+
+    private nonisolated static func ask(_ query: inout PlayerQuery) throws -> Candidate? {
+        let brief = try run(&query.briefScript, source: query.briefSource)
+        // The position is the last thing read, so this is when it was true.
+        let time = CACurrentMediaTime()
+        guard let state = PlayerReply.state(brief) else { return nil }
+        let id = query.idPrefix + state.id
+        if let known = query.known, known.id == id, !known.title.isEmpty, time - query.knownSince < detailLifetime {
+            return (known, state.isPlaying, state.position, time)
         }
-        return script
+        let details = try run(&query.detailScript, source: query.detailSource)
+        guard let track = PlayerReply.track(details, idPrefix: query.idPrefix, source: query.source) else { return nil }
+        // The song changed between the two questions, so the position belongs to the old one.
+        guard track.id == id else { return (track, state.isPlaying, 0, CACurrentMediaTime()) }
+        query.known = track
+        query.knownSince = time
+        return (track, state.isPlaying, state.position, time)
     }
 
     private nonisolated static func queryPlayers(current: MusicSource) -> PollResult {
         var hasFailure = false
-        let apps = NSWorkspace.shared.runningApplications
-        let spotifyRunning = apps.contains { $0.bundleIdentifier == "com.spotify.client" }
-        let musicRunning = apps.contains { $0.bundleIdentifier == "com.apple.Music" }
-
-        var spStatus: AutomationStatus = spotifyRunning ? .unknown : .notRunning
-        var amStatus: AutomationStatus = musicRunning ? .unknown : .notRunning
-
-        var spotifyCandidate: (TrackInfo, Bool, Double, CFTimeInterval)?
-        var musicCandidate: (TrackInfo, Bool, Double, CFTimeInterval)?
-
-        if spotifyRunning {
-            var err: NSDictionary?
-            let out = getSpotifyScript()?.executeAndReturnError(&err).stringValue
-            // Position is the last event, after the slower metadata reads.
-            let sampleTs = CACurrentMediaTime()
-            if let out = out {
-                spStatus = .connected
-                if out != "STOPPED" {
-                    let parts = out.components(separatedBy: "|||")
-                    if parts.count >= 8, !parts[2].trimmingCharacters(in: .whitespaces).isEmpty {
-                        let playing = parts[0].lowercased() == "playing"
-                        let durMs = Double(parts[5].replacingOccurrences(of: ",", with: ".")) ?? 0
-                        let durSec = durMs > 1000 ? durMs / 1000.0 : durMs
-                        let pos = Double(parts[7].replacingOccurrences(of: ",", with: ".")) ?? 0
-                        let info = TrackInfo(
-                            id: "sp:\(parts[1])",
-                            title: parts[2],
-                            artist: parts[3],
-                            album: parts[4],
-                            duration: durSec,
-                            artworkURL: parts[6].isEmpty ? nil : parts[6],
-                            source: .spotify
-                        )
-                        spotifyCandidate = (info, playing, pos, sampleTs)
-                    }
-                }
-            } else if let errNum = err?[NSAppleScript.errorNumber] as? Int, errNum == -1743 {
-                spStatus = .permissionDenied
-            } else {
-                compiledSpotifyScript = nil
+        func answer(from query: inout PlayerQuery) -> (Candidate?, AutomationStatus) {
+            guard query.isRunning else { return (nil, .notRunning) }
+            do {
+                return (try ask(&query), .connected)
+            } catch {
+                if (error as? ScriptFailure)?.isPermissionDenied == true { return (nil, .permissionDenied) }
                 hasFailure = true
+                return (nil, .unknown)
             }
         }
 
-        if musicRunning && spotifyCandidate?.1 != true {
-            var err: NSDictionary?
-            let out = getMusicScript()?.executeAndReturnError(&err).stringValue
-            // Position is the last event, after the slower metadata reads.
-            let sampleTs = CACurrentMediaTime()
-            if let out = out {
-                amStatus = .connected
-                if out != "STOPPED" {
-                    let parts = out.components(separatedBy: "|||")
-                    if parts.count >= 7 {
-                        let playing = parts[0].lowercased() == "playing"
-                        let durSec = Double(parts[5].replacingOccurrences(of: ",", with: ".")) ?? 0
-                        let pos = Double(parts[6].replacingOccurrences(of: ",", with: ".")) ?? 0
-                        let info = TrackInfo(
-                            id: "am:\(parts[1])",
-                            title: parts[2],
-                            artist: parts[3],
-                            album: parts[4],
-                            duration: durSec,
-                            artworkURL: nil,
-                            source: .appleMusic
-                        )
-                        musicCandidate = (info, playing, pos, sampleTs)
-                    }
-                }
-            } else if let errNum = err?[NSAppleScript.errorNumber] as? Int, errNum == -1743 {
-                amStatus = .permissionDenied
-            } else {
-                compiledMusicScript = nil
-                hasFailure = true
-            }
-        }
+        let (spotifyCandidate, spStatus) = answer(from: &spotifyQuery)
+        var musicCandidate: Candidate?
+        var amStatus: AutomationStatus = isRunning(musicID) ? .unknown : .notRunning
+        if spotifyCandidate?.isPlaying != true { (musicCandidate, amStatus) = answer(from: &musicQuery) }
 
         // Prefer whichever player is actively playing
         if let sp = spotifyCandidate, sp.1 {
@@ -395,7 +426,10 @@ final class MusicMonitor: ObservableObject {
         let playStateChanged = res.isPlaying != isPlaying
 
         clock.sample(position: res.position, at: res.sampleTimestamp, playing: res.isPlaying, discontinuity: trackChanged)
-        playbackPosition = clock.position(at: now, duration: res.track.duration)
+        // Moving the lyrics runs their animations, even in a window nobody can see.
+        if trackChanged || WindowVisibility.isAnyWindowVisible {
+            playbackPosition = clock.position(at: now, duration: res.track.duration)
+        }
         if trackChanged {
             currentTrack = res.track
             settings?.selectTrack(res.track)
@@ -494,8 +528,7 @@ final class MusicMonitor: ObservableObject {
         case .spotify: return "Spotify"
         case .appleMusic: return "Music"
         case .none:
-            let open = NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)
-            return open.contains("com.spotify.client") ? "Spotify" : open.contains("com.apple.Music") ? "Music" : nil
+            return Self.isRunning(Self.spotifyID) ? "Spotify" : Self.isRunning(Self.musicID) ? "Music" : nil
         }
     }
 
@@ -520,7 +553,7 @@ final class MusicMonitor: ObservableObject {
     func skip(by seconds: Double) {
         guard currentTrack.source != .none, currentTrack.duration > 0 else { return }
         // Going past the end would start the next song without the player's own transition.
-        seek(to: min(currentTrack.duration - 1, playbackPosition + seconds))
+        seek(to: min(currentTrack.duration - 1, currentPosition + seconds))
     }
 
     /// Changes the player's own volume, not the Mac's.

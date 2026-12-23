@@ -4,7 +4,7 @@ set -euo pipefail
 APP_NAME="Tunn"
 APP_BUNDLE="${APP_NAME}.app"
 
-VERSION="${TUNN_VERSION:-1.1.0}"
+VERSION="${TUNN_VERSION:-1.1.1}"
 INSTALL=true
 UNIVERSAL=false
 

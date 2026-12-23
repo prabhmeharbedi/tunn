@@ -20,6 +20,8 @@ import Testing
     window.contentView = NSHostingView(rootView: view)
     defer { window.contentView = nil; window.close() }
     #expect(!WindowVisibility.isVisible(window))
+    // Longer than a new view waits before it looks, so a window shown late must still come alive.
+    try await Task.sleep(for: .milliseconds(1200))
 
     func framesDuring(_ milliseconds: Int) async throws -> Int {
         let before = counter.frames
