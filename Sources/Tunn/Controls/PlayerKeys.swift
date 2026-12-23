@@ -30,7 +30,7 @@ enum PlayerCommand: CaseIterable {
         case .quieter: return "Quieter"
         case .fullScreen: return "Full screen"
         case .party: return "Party Mode"
-        case .nextStage: return "Next stage"
+        case .nextStage: return "Next scene or stage"
         case .nextLyricStyle: return "Next lyric style"
         }
     }

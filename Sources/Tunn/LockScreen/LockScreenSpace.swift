@@ -51,6 +51,12 @@ enum LockScreenSpace {
         _ = functions.move(functions.connection(), space, [NSNumber(value: window.windowNumber)] as CFArray, moveFromEverySpace)
     }
 
+    /// What macOS itself says about this user's session. Another user's session counts as not locked.
+    static var isMacLocked: Bool {
+        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
+        return session["CGSSessionScreenIsLocked"] as? Bool ?? false
+    }
+
     /// Locks the Mac the way Control-Command-Q does. Returns false if this macOS does not offer it.
     static func lockMac() -> Bool {
         typealias Lock = @convention(c) () -> Int32

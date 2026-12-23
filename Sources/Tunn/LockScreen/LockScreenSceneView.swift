@@ -22,7 +22,8 @@ struct LockScreenSceneView: View {
     @State private var isShown = false
 
     private var palette: AlbumPalette { settings.effectivePalette(from: music.palette) }
-    private var style: LyricStyle { settings.lyricStyle }
+    /// Some scenes bring their own background, which would hide the wallpaper.
+    private var style: LyricStyle { settings.lockScreenBackdrop == .wallpaper ? settings.lyricStyle.floating : settings.lyricStyle }
     /// Lets the clock and password of macOS through instead of covering them.
     private var isClear: Bool { settings.lockScreenBackdrop == .wallpaper || stage.isSteppingAside }
 
@@ -30,7 +31,7 @@ struct LockScreenSceneView: View {
         GeometryReader { geo in
             ZStack {
                 picture(geo.size)
-                    .opacity(stage.isSteppingAside && settings.lockScreenBackdrop != .wallpaper ? 0 : 1)
+                    .opacity(stage.isSteppingAside ? 0 : 1)
                     .mask { LoginWindowMask(isOpen: hasLogin) }
                 if settings.edgeLightEnabled {
                     EdgeLightView(settings: settings, music: music, audio: audio, notch: notch)
@@ -50,14 +51,18 @@ struct LockScreenSceneView: View {
             if lyrics.lines.isEmpty {
                 AlbumArtworkShowcaseView(settings: settings, music: music, audio: audio, coverSize: size.height * 0.42)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let scene = style.scene {
+                LyricSceneView(
+                    settings: settings, music: music, lyrics: lyrics, audio: audio, scene: scene,
+                    insets: NSEdgeInsets(top: size.height * 0.21, left: size.width * 0.03, bottom: size.height * 0.15, right: size.width * 0.03)
+                )
             } else {
                 KineticLyricsView(
                     settings: settings, music: music, lyrics: lyrics, audio: audio, forceFullScale: true,
-                    displayScale: StageMetrics.textScale(for: size),
-                    sceneInsets: NSEdgeInsets(top: size.height * 0.21, left: size.width * 0.03, bottom: size.height * 0.15, right: size.width * 0.03)
+                    displayScale: StageMetrics.textScale(for: size)
                 )
-                .padding(.top, style.scene == nil ? size.height * 0.21 : 0)
-                .padding(.bottom, style.scene == nil ? size.height * 0.15 : 0)
+                .padding(.top, size.height * 0.21)
+                .padding(.bottom, size.height * 0.15)
             }
             if hasLogin, !isClear { LockScreenClock(color: clockColor, height: size.height).padding(.top, size.height * 0.065) }
         }

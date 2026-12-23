@@ -10,6 +10,7 @@ struct LookSettingsView: View {
     private let nudge = 0.1
 
     var body: some View {
+        lyricStyleCard
         SettingsCard(title: "Theme", theme: theme) {
             SettingsChoiceGrid(
                 options: AppAppearanceMode.allCases, selection: appearance, columns: 3, theme: theme,
@@ -25,7 +26,6 @@ struct LookSettingsView: View {
         }
         typographyCard
         syncCard
-        lyricStyleCard
         if settings.stageBackdrop == .songFilm {
             FilmExportCard(films: music.films, export: music.films.export, settings: settings, music: music, theme: theme)
         }

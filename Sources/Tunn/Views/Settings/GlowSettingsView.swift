@@ -62,7 +62,10 @@ struct GlowSettingsView: View {
         SettingsCard(title: "Shape", theme: theme) {
             SettingsSlider(title: "Intensity", value: percent($settings.edgeOpacity), range: 20...100, suffix: "%", theme: theme)
             SettingsSlider(title: "Thickness", value: $settings.edgeThickness, range: 8...70, suffix: "pt", theme: theme)
-            SettingsSlider(title: "Softness", value: $settings.edgeBlur, range: 0...60, suffix: "pt", theme: theme)
+            // The neon tube is always crisp.
+            if settings.edgeStyle != .neon {
+                SettingsSlider(title: "Softness", value: $settings.edgeBlur, range: 0...60, suffix: "pt", theme: theme)
+            }
             SettingsSlider(title: "Speed", value: $settings.edgeSpeed, range: 0.2...3, suffix: "×", decimals: 1, theme: theme)
         }
     }

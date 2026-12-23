@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+- Nine lyric scenes that fill the whole picture: Behind the Cover, Drift, Constellation, Wheel, Word Wall, Orbit, Flight, Gravity and Rain. Some words bring a small picture with them.
+- Lyrics on the lock screen, with playback buttons. Off until you turn it on. Touch a key or the pointer and they step aside for your password.
+- Neon Rim, an edge light that follows the notch.
+- A bar at the top that changes the scene with one click. **Stages** brings back the cover and lyrics side by side.
+
+### Changed
+- New installs start with Behind the Cover and Neon Rim. If you still used the old defaults, Classic Karaoke and Ribbon, you move to the new ones once. You can switch back in Settings.
+- Party Mode moves to a new scene for every song.
+- Scenes need about an eighth of the processor work of the old default look.
+
+### Fixed
+- Standby no longer pushes its clock and buttons off a wide screen.
+
 ## 1.1.1
 
 - Uses far less processor time while a song is paused or Tunn is out of sight.

@@ -15,6 +15,10 @@ final class LockScreenStage: ObservableObject {
     /// How long the scene stays out of the way after a key press or a movement of the pointer.
     private static let stepAside = 6.0
     private static let checksPerSecond = 5.0
+    /// Locking takes a moment, and so does letting go of the keys that did it.
+    private static let settling = 1.2
+    /// Someone who pauses can press Play again for this long.
+    private static let patience = 120.0
 
     /// True while someone is about to type a password.
     @Published private(set) var isSteppingAside = false
@@ -25,7 +29,13 @@ final class LockScreenStage: ObservableObject {
     private var observers: [NSObjectProtocol] = []
     private var watcher: Timer?
     private var lastTouch = -Double.infinity
-    private var shownAt = 0.0
+    /// When the Mac was locked or the preview began.
+    private var beganAt = 0.0
+    private var pausedAt: Double?
+    /// The display is dark, or another user has the screen.
+    private var isUnseen = false
+    /// macOS itself has said that the Mac is locked, so its "no longer locked" can be trusted too.
+    private var isLockConfirmed = false
     private var pointer = NSPoint.zero
     private var activity: NSObjectProtocol?
     private var previewTask: Task<Void, Never>?
@@ -47,11 +57,18 @@ final class LockScreenStage: ObservableObject {
                 MainActor.assumeIsolated { self.map(action) }
             })
         }
-        on("com.apple.screenIsLocked") { $0.isLocked = true; $0.update() }
+        on("com.apple.screenIsLocked") { $0.isLocked = true; $0.isLockConfirmed = false; $0.begin(); $0.update() }
         on("com.apple.screenIsUnlocked") { $0.isLocked = false; $0.isScreenSaverOn = false; $0.update() }
         // A screen saver has the screen to itself.
         on("com.apple.screensaver.didstart") { $0.isScreenSaverOn = true; $0.update() }
         on("com.apple.screensaver.didstop") { $0.isScreenSaverOn = false; $0.update() }
+        let workspace = NSWorkspace.shared.notificationCenter
+        for (name, isUnseen) in [(NSWorkspace.screensDidSleepNotification, true), (NSWorkspace.screensDidWakeNotification, false),
+                                 (NSWorkspace.sessionDidResignActiveNotification, true), (NSWorkspace.sessionDidBecomeActiveNotification, false)] {
+            workspace.publisher(for: name).receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in self?.isUnseen = isUnseen; self?.update() }
+                .store(in: &cancellables)
+        }
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .sink { [weak self] _ in self?.rebuild() }
             .store(in: &cancellables)
@@ -64,6 +81,7 @@ final class LockScreenStage: ObservableObject {
         guard Self.isSupported else { return }
         previewTask?.cancel()
         isPreviewing = true
+        begin()
         update()
         previewTask = Task { [weak self] in
             try? await Task.sleep(for: Self.previewLength)
@@ -84,34 +102,42 @@ final class LockScreenStage: ObservableObject {
         hide()
     }
 
-    static func shouldShow(isEnabled: Bool, isLocked: Bool, isPlaying: Bool, isScreenSaverOn: Bool, isPreviewing: Bool) -> Bool {
-        isPreviewing || (isEnabled && isLocked && isPlaying && !isScreenSaverOn)
+    static func shouldShow(isEnabled: Bool, isLocked: Bool, isPlaying: Bool, isScreenSaverOn: Bool, isUnseen: Bool, isPreviewing: Bool) -> Bool {
+        !isUnseen && (isPreviewing || (isEnabled && isLocked && isPlaying && !isScreenSaverOn))
+    }
+
+    private func begin() {
+        beganAt = CACurrentMediaTime()
+        lastTouch = -.infinity
     }
 
     private func update() {
         guard let settings, let music else { return }
+        let now = CACurrentMediaTime()
+        pausedAt = music.isPlaying ? nil : pausedAt ?? now
+        let isWaiting = !panels.isEmpty && now - (pausedAt ?? now) < Self.patience
         let shows = Self.isSupported && Self.shouldShow(
-            isEnabled: settings.lockScreenEnabled, isLocked: isLocked, isPlaying: music.isPlaying,
-            isScreenSaverOn: isScreenSaverOn, isPreviewing: isPreviewing
+            isEnabled: settings.lockScreenEnabled, isLocked: isLocked, isPlaying: music.isPlaying || isWaiting,
+            isScreenSaverOn: isScreenSaverOn, isUnseen: isUnseen, isPreviewing: isPreviewing
         )
         if shows, panels.isEmpty { show() } else if !shows, !panels.isEmpty { hide() }
     }
 
     private func rebuild() {
-        guard !panels.isEmpty else { return }
+        // Screens can be missing for a moment while they change, so this also runs when nothing is shown.
         hide()
         update()
     }
 
     private func show() {
         guard let settings, let music, let lyrics, let audio else { return }
+        let screens = NSScreen.screens.filter { settings.isDisplayEnabled(OverlayWindowManager.displayID(for: $0)) }
+        guard !screens.isEmpty else { return }
         // macOS slows down apps whose windows it believes to be covered.
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Lyrics on the lock screen")
-        shownAt = CACurrentMediaTime()
         pointer = NSEvent.mouseLocation
-        lastTouch = -.infinity
-        isSteppingAside = false
-        let screens = NSScreen.screens.filter { settings.isDisplayEnabled(OverlayWindowManager.displayID(for: $0)) }
+        // Someone may be typing a password while a display comes or goes.
+        isSteppingAside = CACurrentMediaTime() - lastTouch < Self.stepAside
         for screen in screens {
             // The clock and the password are on the first display.
             let isMain = screen == NSScreen.screens.first
@@ -165,12 +191,22 @@ final class LockScreenStage: ObservableObject {
     /// Asks macOS only how long ago a key was pressed, never which one.
     private func checkForTouch() {
         let now = CACurrentMediaTime()
-        let sinceKey = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown)
+        // Messages about unlocking can get lost, for example when switching users. The windows must never outlast the lock.
+        if LockScreenSpace.isMacLocked {
+            isLockConfirmed = true
+        } else if isLockConfirmed {
+            (isLocked, isLockConfirmed) = (false, false)
+            return update()
+        }
+        if pausedAt != nil { update() }
+        // One of the two may stand still while a password is typed.
+        let sinceKey = min(CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown),
+                           CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .keyDown))
         let position = NSEvent.mouseLocation
         let moved = hypot(position.x - pointer.x, position.y - pointer.y) > 6
         pointer = position
         // The key or click that locked the Mac does not count.
-        if now - shownAt > 1.2, moved || sinceKey < 1 / Self.checksPerSecond + 0.05 { lastTouch = now }
+        if now - beganAt > Self.settling, moved || sinceKey < 1 / Self.checksPerSecond + 0.05 { lastTouch = now }
         let isAside = now - lastTouch < Self.stepAside
         if isAside != isSteppingAside { isSteppingAside = isAside }
     }

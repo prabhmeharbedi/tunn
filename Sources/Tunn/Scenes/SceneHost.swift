@@ -11,6 +11,7 @@ class SceneHostView: NSView {
     var isPlaying = false { didSet { if isPlaying != oldValue { update() } } }
     private(set) var scene: LyricScene?
     private var stage: SceneStage?
+    private var stageAfterResize: SceneStage?
     private var link: CADisplayLink?
     private var sight: NSObjectProtocol?
     /// Keeps the picture moving where the display link stands still, which can happen over the lock screen.
@@ -32,6 +33,12 @@ class SceneHostView: NSView {
     func show(_ type: LyricScene.Type, on stage: SceneStage) {
         let isNew = scene.map { Swift.type(of: $0) != type } ?? true
         guard isNew || stage != self.stage, stage.size.width > 1, stage.size.height > 1 else { return }
+        // Laying a scene out again for every step of a resize would stutter.
+        if !isNew, inLiveResize {
+            stageAfterResize = stage
+            return
+        }
+        stageAfterResize = nil
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         if isNew {
@@ -47,6 +54,12 @@ class SceneHostView: NSView {
         CATransaction.commit()
         drawNow()
         update()
+    }
+
+    override func viewDidEndLiveResize() {
+        super.viewDidEndLiveResize()
+        guard let next = stageAfterResize, let scene else { return }
+        show(Swift.type(of: scene), on: next)
     }
 
     func drawNow() {
@@ -74,6 +87,8 @@ class SceneHostView: NSView {
         link.add(to: .main, forMode: .common)
         self.link = link
         update()
+        // The window may be put on screen only after this, and one over the lock screen never says so.
+        DispatchQueue.main.async { [weak self] in self?.update() }
     }
 
     @objc private func tick() {

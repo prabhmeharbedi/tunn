@@ -13,7 +13,6 @@ struct KineticLyricsView: View {
     var forceFullScale: Bool
     var displayScale: CGFloat
     var onPillExpand: (() -> Void)?
-    var sceneInsets = NSEdgeInsets()
 
     static let stageTextBoost: CGFloat = 1.25
 
@@ -26,10 +25,8 @@ struct KineticLyricsView: View {
         audio: AudioSyncEngine,
         forceFullScale: Bool = false,
         displayScale: CGFloat = 1.0,
-        onPillExpand: (() -> Void)? = nil,
-        sceneInsets: NSEdgeInsets = NSEdgeInsets()
+        onPillExpand: (() -> Void)? = nil
     ) {
-        self.sceneInsets = sceneInsets
         self._settings = ObservedObject(wrappedValue: settings)
         self._music = ObservedObject(wrappedValue: music)
         self._lyrics = ObservedObject(wrappedValue: lyrics)
@@ -78,7 +75,7 @@ struct KineticLyricsView: View {
     var body: some View {
         Group {
             if let scene = (isOnStage ? settings.lyricStyle : settings.lyricStyle.floating).scene, !lyrics.lines.isEmpty {
-                LyricSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, scene: scene, insets: sceneInsets)
+                LyricSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, scene: scene)
             } else if !lyrics.lines.isEmpty {
                 if usesContinuousRoll {
                     // Full-song continuous rolling sheet (zero sliding-window popping; equatable so 60fps only ticks active words!)

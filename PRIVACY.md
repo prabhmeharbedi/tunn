@@ -19,6 +19,12 @@ Tunn talks to your Hue Bridge directly over your local network, never through th
 
 The bridge's keys are kept in the macOS Keychain. Tunn remembers the bridge's certificate when you connect, and refuses to talk to a different device that answers at the same address. **Forget Bridge** deletes the keys from your Mac. To remove the app from the bridge too, use the Philips Hue app.
 
+## Lock screen
+
+With **Lyrics on the lock screen** on, Tunn asks macOS how long ago a key was last pressed, so it can step aside for your password. It cannot see which key, and its lock screen windows never receive the keyboard.
+
+Cutting the person out of an album cover happens on your Mac.
+
 ## On your Mac
 
 Preferences and cached lyrics stay on your Mac. Lyrics are in `~/Library/Caches/Tunn`.

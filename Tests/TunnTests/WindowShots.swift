@@ -38,6 +38,16 @@ private let coverPath = ProcessInfo.processInfo.environment["TUNN_COVER"]
         let lock = LockScreenSceneView(settings: settings, music: music, lyrics: lyrics, stage: LockScreenStage(), audio: audio, hasLogin: true, notch: notch)
         try await photograph(lock, size: laptop, to: folder.appendingPathComponent("lock-\(backdrop).png"))
     }
+    settings.lyricStyle = .depth
+    let standby = StandbyLockSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio) {}
+    try await photograph(standby, size: laptop, to: folder.appendingPathComponent("full-standby.png"))
+    settings.lyricStyle = .orbit
+    let takeover = FullScreenSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio) {}
+    try await photograph(takeover, size: laptop, to: folder.appendingPathComponent("full-screen.png"))
+    settings.lyricStyle = .classicKaraoke
+    try await photograph(studio, size: CGSize(width: 1240, height: 780), to: folder.appendingPathComponent("full-stages.png"))
+    let party = PartySceneView(settings: settings, music: music, lyrics: lyrics, audio: audio)
+    try await photograph(party, size: laptop, to: folder.appendingPathComponent("full-party.png"))
     let rim = EdgeLightView(settings: settings, music: music, audio: audio, notch: notch)
     try await photograph(rim, size: laptop, to: folder.appendingPathComponent("rim.png"))
 }

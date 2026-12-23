@@ -241,7 +241,7 @@ private final class NightSky {
     private func field(count: Int, radius: CGFloat, depth: Double, scale: CGFloat, random: inout SceneRandom) -> CALayer {
         let side = max(size.width, size.height) * 0.4, whole = Self.reach(size, depth)
         let colors = [NSColor.white, .white, art.tint, art.second].map { $0.blended(withFraction: 0.45, of: .white) ?? .white }
-        let picture = SceneText.draw(CGSize(width: side, height: side), scale: scale) { context in
+        let picture = SceneText.draw(CGSize(width: side, height: side), scale: min(scale, 1500 / side)) { context in
             for _ in 0..<Int(CGFloat(count) * min(1, art.unit * 2)) {
                 let r = max(0.35, radius * random.next(0.5...1.25)), bright = pow(random.next(), 2.2)
                 context.setFillColor(colors[Int(random.next(0...3.99))].withAlphaComponent(0.2 + 0.75 * bright).cgColor)

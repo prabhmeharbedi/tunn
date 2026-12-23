@@ -3,8 +3,8 @@ import Testing
 @testable import Tunn
 
 @Suite @MainActor struct LockScreenTests {
-    private func shows(enabled: Bool = true, locked: Bool = true, playing: Bool = true, saver: Bool = false, preview: Bool = false) -> Bool {
-        LockScreenStage.shouldShow(isEnabled: enabled, isLocked: locked, isPlaying: playing, isScreenSaverOn: saver, isPreviewing: preview)
+    private func shows(enabled: Bool = true, locked: Bool = true, playing: Bool = true, saver: Bool = false, unseen: Bool = false, preview: Bool = false) -> Bool {
+        LockScreenStage.shouldShow(isEnabled: enabled, isLocked: locked, isPlaying: playing, isScreenSaverOn: saver, isUnseen: unseen, isPreviewing: preview)
     }
 
     @Test func onlyShowsWhileLockedAndPlaying() {
@@ -13,6 +13,7 @@ import Testing
         #expect(!shows(locked: false))
         #expect(!shows(playing: false))
         #expect(!shows(saver: true))
+        #expect(!shows(unseen: true))
         #expect(shows(enabled: false, locked: false, playing: false, preview: true))
     }
 

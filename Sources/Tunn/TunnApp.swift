@@ -54,7 +54,13 @@ final class AppCoordinator: ObservableObject {
         case .quieter: music.changeVolume(by: -Self.volumeStep)
         case .fullScreen: overlays.toggleFullScreen()
         case .party: overlays.toggleParty()
-        case .nextStage: settings.stageBackdrop = settings.stageBackdrop.following
+        case .nextStage:
+            // Stages are not visible behind a scene.
+            if let place = LyricStyle.scenes.firstIndex(of: settings.lyricStyle) {
+                settings.lyricStyle = LyricStyle.scenes[(place + 1) % LyricStyle.scenes.count]
+            } else {
+                settings.stageBackdrop = settings.stageBackdrop.following
+            }
         case .nextLyricStyle: settings.lyricStyle = settings.lyricStyle.following
         }
     }

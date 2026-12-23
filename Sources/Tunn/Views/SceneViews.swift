@@ -39,30 +39,7 @@ struct FullScreenSceneView: View {
             // Auto-revealing Apple Liquid Glass Full-Screen HUD (Backdrop + Layout + Styles + Transport + Exit)
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    // Backdrop switcher right inside Full-Screen
-                    HStack(spacing: 4) {
-                        ForEach(StageBackdropMode.allCases) { mode in
-                            let active = settings.stageBackdrop == mode
-                            Button {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                                    settings.stageBackdrop = mode
-                                }
-                                bumpControls()
-                            } label: {
-                                HStack(spacing: 5) {
-                                    Image(systemName: mode.icon).font(.system(size: 11, weight: .semibold))
-                                    Text(mode.label).font(.system(size: 11.5, weight: active ? .semibold : .medium))
-                                }
-                                .foregroundStyle(active ? .white : .white.opacity(0.72))
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 7)
-                                .background(active ? pal.primary.opacity(0.45) : .clear, in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(4)
-                    .liquidGlassCapsule(interactive: true)
+                    LookBar(settings: settings, ink: .white, accent: pal.primary, isLight: false, onPick: bumpControls)
 
                     Spacer()
 
@@ -111,9 +88,10 @@ struct FullScreenSceneView: View {
 
                 // Bottom Style Carousel + Transport
                 VStack(spacing: 10) {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    // The bar at the top already has the scenes.
+                    if settings.lyricStyle.scene == nil { ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            ForEach(LyricStyle.allCases) { style in
+                            ForEach(LyricStyle.columns) { style in
                                 let selected = settings.lyricStyle == style
                                 Button {
                                     withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) {
@@ -133,7 +111,7 @@ struct FullScreenSceneView: View {
                         }
                         .padding(.horizontal, 4)
                     }
-                    .frame(maxWidth: 940)
+                    .frame(maxWidth: 940) }
 
                     HStack(spacing: 24) {
                         Button(action: { music.previousTrack(); bumpControls() }) {
@@ -199,25 +177,29 @@ struct StandbyLockSceneView: View {
         settings.effectivePalette(from: music.palette)
     }
 
+    private var scene: LyricScene.Type? { lyrics.lines.isEmpty ? nil : settings.lyricStyle.scene }
+
     var body: some View {
         ZStack {
             // Background: either pure OLED black or moody blurred cover
             if settings.standbyMinimalBlack {
                 Color.black.ignoresSafeArea()
             } else {
-                ZStack {
-                    Color.black
-                    if let art = music.artwork {
-                        Image(nsImage: art)
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .blur(radius: 65)
-                            .opacity(0.45)
-                            .scaleEffect(1.12)
+                // An overlay, because a square cover that fills a wide screen would push the clock and the buttons off it.
+                Color.black
+                    .overlay {
+                        if let art = music.artwork {
+                            Image(nsImage: art).resizable().aspectRatio(contentMode: .fill).blur(radius: 65).opacity(0.25).scaleEffect(1.12)
+                        }
                     }
-                    Color.black.opacity(0.45)
-                }
+                    .clipped()
                 .ignoresSafeArea()
+            }
+
+            if let scene {
+                LyricSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, scene: scene,
+                               insets: NSEdgeInsets(top: settings.standbyShowClock ? 220 : 40, left: 40, bottom: settings.standbyShowAlbum ? 160 : 70, right: 40))
+                    .ignoresSafeArea()
             }
 
             if settings.edgeLightEnabled {
@@ -243,8 +225,10 @@ struct StandbyLockSceneView: View {
                 Spacer()
 
                 // Kinetic Lyrics Centerpiece
-                KineticLyricsView(settings: settings, music: music, lyrics: lyrics, audio: audio, forceFullScale: true)
-                    .frame(maxWidth: 820, maxHeight: 320)
+                if scene == nil {
+                    KineticLyricsView(settings: settings, music: music, lyrics: lyrics, audio: audio, forceFullScale: true)
+                        .frame(maxWidth: 820, maxHeight: 320)
+                }
 
                 Spacer()
 

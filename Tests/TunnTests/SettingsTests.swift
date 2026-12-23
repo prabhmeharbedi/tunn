@@ -54,7 +54,7 @@ private func json(_ values: [String: Any]) throws -> Data {
 /// The first look changed in 1.2: the old default moves once, a style that was picked stays.
 @Test @MainActor func oldFirstLookMovesOnce() throws {
     try withStore { store in
-        store.set(try json(["lyricStyle": "Classic Karaoke", "edgeStyle": "Comet"]), forKey: currentKey)
+        store.set(try json(["lyricStyle": "Classic Karaoke", "edgeStyle": "Twin Comets"]), forKey: currentKey)
         let first = AppSettings(syncDefaults: store)
         #expect(first.lyricStyle == .depth)
         #expect(first.edgeStyle == .comet)

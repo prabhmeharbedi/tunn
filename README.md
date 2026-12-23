@@ -2,7 +2,7 @@
 
 <p align="center"><em>Say it like “tune”.</em></p>
 
-<p align="center">Synced lyrics, ambient light and living artwork for the music playing on your Mac.<br>A free, native macOS app for Spotify and Apple Music.</p>
+<p align="center">Lyrics that take over your Mac, even the lock screen, and a light around the screen that follows the beat.<br>A free, native macOS app for Spotify and Apple Music.</p>
 
 <p align="center">
   <a href="https://github.com/prabhmeharbedi/tunn/releases/latest/download/Tunn.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-C155E8?style=for-the-badge&logo=apple&logoColor=white" height="44" alt="Download Tunn for Mac"></a>
@@ -14,10 +14,14 @@
 
 ## What it does
 
-- **Synced lyrics** in 12 styles, on the stage or on your desktop, with timing you can adjust per song
+- **Nine lyric scenes** that fill the screen. Words pass *behind the person on the album cover*, draw constellations, fall and pile up, circle a spinning record, or build a poster line by line
+- **Lyrics on the lock screen.** Lock your Mac and the song carries on. Touch any key and it makes way for your password
+- **A neon rim** around the screen, and around the notch, in the album's colors
+- **Every script**: Punjabi, Hindi, Arabic and more are drawn whole, never letter by letter
+- **Ten classic styles** beside the cover or on your desktop, with timing you can adjust per song
 - **Song Film**: the album cover becomes liquid, ribbed glass, a kaleidoscope, a wall of lights or a tunnel, and moves with the music. Save it as an MP4
 - **Party Mode**: lyrics and visuals fill your TV, and your Philips Hue lights follow the song
-- **Edge light** in 12 styles that takes its colors from the album cover and follows the beat
+- **Edge light** in 13 styles that takes its colors from the album cover and follows the beat
 - **Stage** with animated backdrops and a vinyl view
 - **Desktop** mini-player in 4 styles, live album wallpaper, and hidden desktop icons
 - **Audio FX** with pitch, reverb, echo, moving sound and a 10-band equalizer, applied only to your music player
@@ -37,6 +41,15 @@ You do this once for each version you install. Only do it for a copy from this p
 ### Update
 
 Tunn tells you when a new version is out. Click **Download**, quit Tunn, then drag the new copy into Applications and replace the old one. Your settings stay. macOS may ask for the same permissions again.
+
+## Lyrics on the lock screen
+
+1. Turn on **Lyrics on the lock screen** in **Settings → Desktop**. **Preview** shows it without locking.
+2. Play a song and press `⌃⌥L`, or lock your Mac any other way.
+
+Your Mac locks as usual, and the password field stays in charge. Press a key or move the pointer and the lyrics step aside for six seconds. They leave when you unlock.
+
+macOS has no official way to do this, so a macOS update can stop it from working. Nothing else in Tunn depends on it.
 
 ## Party Mode
 
@@ -59,7 +72,7 @@ The lights go back to how they were when the party stops.
 
 ## Song Film
 
-Choose **Song Film** at the top of the stage. Your Mac draws it from the album cover, and changes the look at new parts of the song. A chorus looks the same each time it returns.
+Choose **Stages**, then **Song Film**, at the top of the window. Your Mac draws it from the album cover, and changes the look at new parts of the song. A chorus looks the same each time it returns.
 
 **Save as Video** in **Settings → Look** makes an MP4 of the whole song, or a 30-second vertical clip from the current moment. The file has no sound. Add the song in Instagram or your editor.
 
@@ -85,7 +98,7 @@ While Tunn is in front:
 | `↑` `↓` | Louder or quieter |
 | `F` | Full screen |
 | `P` | Party Mode |
-| `S` | Next stage |
+| `S` | Next scene, or next stage |
 | `L` | Next lyric style |
 
 From any app:
@@ -94,7 +107,7 @@ From any app:
 | --- | --- |
 | `⌃⌥P` | Party Mode |
 | `⌃⌥Space` | Full-screen album |
-| `⌃⌥L` | Standby scene. This does not lock your Mac |
+| `⌃⌥L` | Lock your Mac with lyrics if you turned that on. Otherwise the Standby scene, which does not lock it |
 | `⌃⌥D` | Hide desktop icons |
 | `⌃⌥E` | Edge light |
 

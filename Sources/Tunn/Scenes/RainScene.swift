@@ -618,7 +618,11 @@ private final class RainWindow {
 /// Pictures drawn once: lights, drops and rain.
 @MainActor
 private enum RainArt {
-    private static let cache = NSCache<NSString, CGImage>()
+    private static let cache: NSCache<NSString, CGImage> = {
+        let cache = NSCache<NSString, CGImage>()
+        cache.countLimit = 96
+        return cache
+    }()
 
     private static func kept(_ name: String, _ color: NSColor, _ make: () -> CGImage?) -> CGImage? {
         let key = "\(name)|\(color.redComponent)|\(color.greenComponent)|\(color.blueComponent)" as NSString

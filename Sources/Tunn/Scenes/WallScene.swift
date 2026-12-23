@@ -17,6 +17,7 @@ final class WallScene: LyricScene {
     func prepare(_ stage: SceneStage) {
         self.stage = stage
         posters.values.forEach { $0.layer.removeFromSuperlayer() }
+        drafts.values.forEach { $0.cancel() }
         (posters, drafts) = ([:], [:])
         sheets = WallSheet.all(for: stage)
         root.masksToBounds = true
@@ -57,11 +58,19 @@ final class WallScene: LyricScene {
 /// Text at this size takes several frames to draw, so it is drawn off the main thread.
 private final class WallJob: @unchecked Sendable {
     private let group = DispatchGroup()
+    private let lock = NSLock()
     private var draft: WallDraft?
+    private var isCancelled = false
 
     init(_ work: @escaping () -> WallDraft) {
-        DispatchQueue.global(qos: .userInitiated).async(group: group) { self.draft = work() }
+        DispatchQueue.global(qos: .userInitiated).async(group: group) {
+            guard !self.lock.withLock({ self.isCancelled }) else { return }
+            self.draft = work()
+        }
     }
+
+    /// Saves the work if it has not begun.
+    func cancel() { lock.withLock { isCancelled = true } }
 
     var isDone: Bool { group.wait(timeout: .now()) == .success }
     func value() -> WallDraft? {
