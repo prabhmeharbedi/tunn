@@ -87,9 +87,15 @@ struct StageContentView: View {
         return LyricColumnCache.shared.widths(lines: lyrics.lines, style: settings.lyricStyle, fontSize: fontSize, design: settings.lyricFont.design)
     }
 
+    /// A scene fills the whole stage behind the controls instead, see `StageSceneView`.
+    static func showsScene(settings: AppSettings, lyrics: LyricsService, layout: StageLayoutMode) -> Bool {
+        settings.lyricStyle.scene != nil && layout != .albumShowcase && !lyrics.lines.isEmpty
+    }
+
     @ViewBuilder
     private func content(_ metrics: StageMetrics, size: CGSize, scale: CGFloat) -> some View {
         switch layout {
+        case _ where Self.showsScene(settings: settings, lyrics: lyrics, layout: layout): Color.clear
         case .splitStage where hasLyrics: split(metrics, scale: scale)
         case .cinema: cinema(size, scale: scale)
         case .centerLyrics where hasLyrics:
@@ -140,6 +146,25 @@ struct StageContentView: View {
         AlbumArtworkShowcaseView(
             settings: settings, music: music, audio: audio, coverSize: size, showMetadata: true, showSpectrum: !isPlain
         )
+    }
+}
+
+/// The chosen full-picture lyric style, from edge to edge.
+struct StageSceneView: View {
+    @ObservedObject var settings: AppSettings
+    @ObservedObject var music: MusicMonitor
+    @ObservedObject var lyrics: LyricsService
+    let audio: AudioSyncEngine
+    let layout: StageLayoutMode
+    /// Room for the controls.
+    var insets = NSEdgeInsets(top: 84, left: 0, bottom: 100, right: 0)
+    var textBoost: CGFloat = 1
+
+    var body: some View {
+        if let scene = settings.lyricStyle.scene, StageContentView.showsScene(settings: settings, lyrics: lyrics, layout: layout) {
+            LyricSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, scene: scene, insets: insets, textBoost: textBoost)
+                .transition(.opacity)
+        }
     }
 }
 

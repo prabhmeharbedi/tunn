@@ -134,7 +134,7 @@ final class MusicMonitor: ObservableObject {
     }
 
     /// Where the song is now. `playbackPosition` stands still while no window can be seen.
-    private var currentPosition: Double {
+    var currentPosition: Double {
         clock.position(at: CACurrentMediaTime(), duration: currentTrack.duration)
     }
 

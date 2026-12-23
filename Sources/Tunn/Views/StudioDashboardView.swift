@@ -33,6 +33,7 @@ struct StudioDashboardView: View {
 
             HStack(spacing: 0) {
                 ZStack {
+                    StageSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, layout: settings.stageLayout)
                     // 1. Pure, Uncluttered Center Stage (Album Art + Live Kinetic Lyrics)
                     StageContentView(
                         settings: settings, music: music, lyrics: lyrics, audio: audio,

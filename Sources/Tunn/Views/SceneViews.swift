@@ -21,6 +21,8 @@ struct FullScreenSceneView: View {
             // Stage backdrop
             StageBackdropView(settings: settings, music: music, audio: audio)
 
+            StageSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, layout: settings.stageLayout)
+
             // Optional Edge Lighting inside full-screen takeover
             if settings.edgeLightEnabled {
                 EdgeLightView(settings: settings, music: music, audio: audio)

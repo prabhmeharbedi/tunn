@@ -23,6 +23,11 @@ struct PartySceneView: View {
             let badge = max(52, geo.size.height * 0.085)
             ZStack(alignment: .bottomLeading) {
                 StageBackdropView(settings: settings, music: music, audio: audio)
+                if showsLyrics {
+                    StageSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, layout: .centerLyrics,
+                                   insets: NSEdgeInsets(top: geo.size.height * Self.safeMargin, left: geo.size.width * Self.safeMargin,
+                                                        bottom: geo.size.height * Self.safeMargin + badge * 1.2, right: geo.size.width * Self.safeMargin))
+                }
                 if settings.edgeLightEnabled { EdgeLightView(settings: settings, music: music, audio: audio) }
                 Group {
                     if showsLyrics {

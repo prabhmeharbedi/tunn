@@ -39,29 +39,8 @@ struct LyricStyleThumbnail: View {
                 Text("next line").font(.system(size: 6.5)).foregroundStyle(uiInk.opacity(0.30))
             }
 
-        case .constellation:
-            HStack(spacing: 6) {
-                HStack(spacing: 2) {
-                    Circle().fill(pal.accent).frame(width: 4, height: 4)
-                    Text("In").font(.system(size: 9, weight: .semibold)).foregroundStyle(uiInk)
-                }.offset(y: -5)
-                HStack(spacing: 2) {
-                    Circle().fill(pal.primary).frame(width: 4, height: 4)
-                    Text("my").font(.system(size: 9, weight: .light)).foregroundStyle(uiInk.opacity(0.7))
-                }.offset(y: 4)
-                HStack(spacing: 2) {
-                    Circle().fill(pal.accent).frame(width: 4, height: 4)
-                    Text("prime").font(.system(size: 9, weight: .bold)).foregroundStyle(uiInk)
-                }.offset(y: -3)
-            }
-
-        case .rain:
-            HStack(spacing: 5) {
-                Text("In").font(.system(size: 9, weight: .medium)).foregroundStyle(uiInk.opacity(0.6)).offset(y: -6)
-                Text("my").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(uiInk.opacity(0.85)).offset(y: 1)
-                Text("prime").font(.system(size: 10, weight: .bold)).foregroundStyle(uiInk).offset(y: 7)
-            }
-
+        case .depth, .drift, .constellation, .wheel, .wall, .orbit, .flight, .gravity, .rain:
+            if let scene = style.scene { SceneThumbnail(scene: scene, palette: pal) }
         case .classicKaraoke:
             VStack(alignment: .leading, spacing: 2.5) {
                 Text("Dabb naal jhoolda").font(.system(size: 6.5)).foregroundStyle(uiInk.opacity(0.28))
@@ -117,6 +96,43 @@ struct LyricStyleThumbnail: View {
                     .font(.system(size: 11.5, weight: .semibold, design: .serif)).italic()
                     .foregroundStyle(uiInk)
             }
+        }
+    }
+}
+
+/// The real scene, standing still in the middle of a short line.
+private struct SceneThumbnail: NSViewRepresentable {
+    let scene: LyricScene.Type
+    let palette: AlbumPalette
+    @ObservedObject private var covers = SceneCovers.shared
+
+    private static let time = 1.62
+    private static let lines = [SceneLine(start: 0, end: 2.4, words: [
+        SceneWord(text: "Sing", start: 0.1, end: 0.6, symbol: nil),
+        SceneWord(text: "it", start: 0.6, end: 1, symbol: nil),
+        SceneWord(text: "loud", start: 1, end: 1.6, symbol: nil)
+    ])]
+
+    func makeNSView(context: Context) -> SceneHostView {
+        let view = ThumbnailHost(frame: .zero)
+        view.moment = { SceneMoment(time: Self.time) }
+        return view
+    }
+
+    func updateNSView(_ view: SceneHostView, context: Context) {
+        (view as? ThumbnailHost)?.make = { [scene, palette, cover = covers.cover] host in
+            host.show(scene, on: SceneStage(
+                size: host.bounds.size, scale: 2, songID: "thumbnail", title: "", artist: "", lines: Self.lines,
+                palette: ScenePalette(palette), textScale: 1.3, cover: cover, reducesMotion: true
+            ))
+        }
+    }
+
+    private final class ThumbnailHost: SceneHostView {
+        var make: ((SceneHostView) -> Void)? { didSet { make?(self) } }
+        override func layout() {
+            super.layout()
+            make?(self)
         }
     }
 }

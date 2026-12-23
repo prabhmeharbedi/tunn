@@ -71,7 +71,9 @@ struct KineticLyricsView: View {
 
     var body: some View {
         Group {
-            if !lyrics.lines.isEmpty {
+            if let scene = settings.lyricStyle.scene, !lyrics.lines.isEmpty {
+                LyricSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, scene: scene)
+            } else if !lyrics.lines.isEmpty {
                 if usesContinuousRoll {
                     // Full-song continuous rolling sheet (zero sliding-window popping; equatable so 60fps only ticks active words!)
                     ContinuousRollingLyricsSheet(
@@ -93,7 +95,7 @@ struct KineticLyricsView: View {
                     )
                     .equatable()
                 } else {
-                    // Dedicated single-stage kinetic styles (Constellation, Rain, Glass Pill, Typewriter, Cinema Subtitles)
+                    // Dedicated single-stage kinetic styles (Glass Pill, Typewriter, Cinema Subtitles)
                     focusedStageBody
                 }
             } else if music.isPlaying {
@@ -121,7 +123,7 @@ struct KineticLyricsView: View {
         }
     }
 
-    // MARK: - Single-Stage Focused Styles (Constellation / Rain / Glass Pill / Typewriter / Cinema Subtitles)
+    // MARK: - Single-Stage Focused Styles (Glass Pill / Typewriter / Cinema Subtitles)
 
     @ViewBuilder
     private var focusedStageBody: some View {
@@ -131,10 +133,6 @@ struct KineticLyricsView: View {
 
             Group {
                 switch settings.lyricStyle {
-                case .constellation:
-                    constellationView(current: current)
-                case .rain:
-                    rainView(current: current)
                 case .glassPill:
                     glassPillView(current: current, next: next)
                 case .typewriter:
@@ -166,85 +164,6 @@ struct KineticLyricsView: View {
     private func wordProgress(_ word: VisualWord) -> Double {
         let span = max(0.06, word.endTime - word.startTime)
         return min(1.0, max(0.0, (adjustedTime - word.startTime) / span))
-    }
-
-    // MARK: - Constellation (Word-by-Word Starlight Ignition)
-
-    private func constellationView(current: LyricLine) -> some View {
-        let words = KineticWordTiming.visualWords(for: current)
-        let beat = CGFloat(audio.beatPulse)
-        return FlowWordLayout(spacing: max(18, fontSize * 0.56), lineSpacing: max(34, fontSize * 0.56), alignment: .center) {
-            ForEach(Array(words.enumerated()), id: \.element.id) { idx, word in
-                let prog = wordProgress(word)
-                let lit = prog > 0.01
-                let isCurrent = prog > 0.001 && prog < 0.999
-                let arc = isCurrent ? sin(prog * .pi) : 0.0
-                let yOff = CGFloat(((idx % 3) - 1) * 14)
-
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(lit ? palette.accent : ink.opacity(0.22))
-                        .frame(width: isCurrent ? 9 : (lit ? 6 : 4), height: isCurrent ? 9 : (lit ? 6 : 4))
-                        .shadow(color: palette.primary, radius: lit ? 12 : 0)
-                        .scaleEffect(1.0 + CGFloat(arc) * 0.55 + (isCurrent ? beat * 0.25 : 0))
-
-                    LiquidKineticWord(
-                        text: word.text,
-                        progress: prog,
-                        settled: LiquidKineticWord.settled(at: adjustedTime, start: word.startTime),
-                        size: fontSize * 0.94,
-                        weight: lit ? .semibold : .light,
-                        design: settings.lyricFont.design,
-                        italic: false,
-                        isLightUI: isLightUI,
-                        baseColor: ink.opacity(0.20),
-                        activeColor: ink,
-                        glowColor: palette.secondary,
-                        beatPulse: beat,
-                        liftAmount: 6.5,
-                        scaleAmount: 0.085
-                    )
-                }
-                .offset(y: yOff)
-                .animation(.spring(response: 0.34, dampingFraction: 0.76), value: lit)
-            }
-        }
-        .id(current.id)
-        .transition(.oneLineAtATime)
-        .frame(maxWidth: .infinity)
-    }
-
-    // MARK: - Rain Cascade (Word-by-Word Beat Drop)
-
-    private func rainView(current: LyricLine) -> some View {
-        let words = KineticWordTiming.visualWords(for: current)
-        let beat = CGFloat(audio.beatPulse)
-        return FlowWordLayout(spacing: max(10, fontSize * 0.34), lineSpacing: max(38, fontSize * 0.60), alignment: .center) {
-            ForEach(Array(words.enumerated()), id: \.element.id) { idx, word in
-                let prog = wordProgress(word)
-                let active = prog > 0.001
-                let isCurrent = prog > 0.001 && prog < 0.999
-                let arc = isCurrent ? sin(prog * .pi) : 0.0
-                let elapsed = max(0, adjustedTime - word.startTime)
-                let driftDown = active ? min(18.0, elapsed * 4.2) : -28.0
-                let color: Color = active ? ink.opacity(max(0.54, 1.0 - elapsed * 0.11)) : .clear
-                let glow: Color = isCurrent ? palette.accent.opacity(0.92) : palette.primary.opacity(0.45)
-                let scale: CGFloat = 1.0 + CGFloat(arc) * 0.11 + (isCurrent ? beat * 0.04 : 0)
-                let drop: CGFloat = CGFloat(driftDown) + CGFloat((idx % 2) * 4)
-
-                Text(word.text)
-                    .font(.system(size: fontSize * 1.06, weight: isCurrent ? .bold : .medium, design: settings.lyricFont.design))
-                    .fixedSize(horizontal: true, vertical: true)
-                    .foregroundStyle(color)
-                    .shadow(color: glow, radius: isCurrent ? 20 : 10, y: 4)
-                    .scaleEffect(scale)
-                    .offset(y: drop)
-                    .animation(.interpolatingSpring(stiffness: 135, damping: 16), value: active)
-            }
-        }
-        .id(current.id)
-        .transition(.oneLineAtATime)
-        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Glass Pill (Verse-style Liquid Glass)

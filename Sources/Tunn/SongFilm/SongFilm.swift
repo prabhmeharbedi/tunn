@@ -46,7 +46,3 @@ struct SongFilm: Equatable {
         return Frame(current: index - 1, next: index, blend: t * t * (3 - 2 * t))
     }
 }
-
-extension Comparable {
-    func clamped(to range: ClosedRange<Self>) -> Self { min(max(self, range.lowerBound), range.upperBound) }
-}

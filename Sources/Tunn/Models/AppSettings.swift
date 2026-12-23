@@ -63,7 +63,8 @@ final class AppSettings: ObservableObject {
     @Published var lyricsEnabled: Bool = false { didSet { save() } }
     @Published var lyricStyle: LyricStyle = .classicKaraoke { didSet { save() } }
     @Published var lyricFont: LyricFontChoice = .sans { didSet { save() } }
-    @Published var lyricFontSize: Double = 34 { didSet { save() } }
+    static let normalLyricSize = 34.0
+    @Published var lyricFontSize: Double = normalLyricSize { didSet { save() } }
     @Published var lyricPlacement: LyricPlacement = .bottom { didSet { save() } }
     @Published var lyricLayerMode: LyricLayerMode = .desktop { didSet { save() } }
     @Published var lyricsClickThrough: Bool = true { didSet { save() } }
