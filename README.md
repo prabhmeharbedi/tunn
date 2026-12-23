@@ -14,7 +14,7 @@
 
 ## What it does
 
-- **Nine lyric scenes** that fill the screen. Words pass *behind the person on the album cover*, draw constellations, fall and pile up, circle a spinning record, or build a poster line by line
+- **Fourteen lyric scenes** that fill the screen. Words pass *behind the person on the album cover*, light up as constellations, play on a stadium screen above the crowd, rise from the sea at sunset, or open like windows into the cover
 - **Lyrics on the lock screen.** Lock your Mac and the song carries on. Touch any key and it makes way for your password
 - **A neon rim** around the screen, and around the notch, in the album's colors
 - **Every script**: Punjabi, Hindi, Arabic and more are drawn whole, never letter by letter

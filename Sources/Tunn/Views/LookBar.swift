@@ -107,6 +107,11 @@ private extension LyricStyle {
         case .flight: return "paperplane.fill"
         case .gravity: return "arrow.down.to.line"
         case .rain: return "cloud.rain.fill"
+        case .concert: return "music.mic"
+        case .sunset: return "sun.horizon.fill"
+        case .window: return "macwindow"
+        case .mosaic: return "square.grid.3x3.fill"
+        case .echo: return "text.line.3.summary"
         default: return "quote.bubble"
         }
     }

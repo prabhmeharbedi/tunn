@@ -98,7 +98,7 @@ extension LyricStyle {
     var fillsColumn: Bool {
         switch self {
         case .classicKaraoke, .ship3D, .fisheye, .neonGlow, .messages, .editorialSerif, .posterEditorial: return true
-        case .depth, .drift, .constellation, .wheel, .wall, .orbit, .flight, .gravity, .rain, .glassPill, .typewriter, .cinematicSubtitles: return false
+        case .depth, .drift, .constellation, .wheel, .wall, .orbit, .flight, .gravity, .rain, .concert, .sunset, .window, .mosaic, .echo, .glassPill, .typewriter, .cinematicSubtitles: return false
         }
     }
 

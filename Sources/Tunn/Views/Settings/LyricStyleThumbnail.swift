@@ -39,7 +39,7 @@ struct LyricStyleThumbnail: View {
                 Text("next line").font(.system(size: 6.5)).foregroundStyle(uiInk.opacity(0.30))
             }
 
-        case .depth, .drift, .constellation, .wheel, .wall, .orbit, .flight, .gravity, .rain:
+        case .depth, .drift, .constellation, .wheel, .wall, .orbit, .flight, .gravity, .rain, .concert, .sunset, .window, .mosaic, .echo:
             if let scene = style.scene { SceneThumbnail(scene: scene, palette: pal) }
         case .classicKaraoke:
             VStack(alignment: .leading, spacing: 2.5) {

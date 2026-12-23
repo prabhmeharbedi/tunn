@@ -3,7 +3,7 @@
 ## 1.2.0
 
 ### Added
-- Nine lyric scenes that fill the whole picture: Behind the Cover, Drift, Constellation, Wheel, Word Wall, Orbit, Flight, Gravity and Rain. Some words bring a small picture with them.
+- Fourteen lyric scenes that fill the whole picture: Behind the Cover, Constellation, Concert, Window, Sunset, Mosaic, Echo, Orbit, Rain, Word Wall, Drift, Wheel, Flight and Gravity. Some words bring a small picture with them.
 - Lyrics on the lock screen, with playback buttons. Off until you turn it on. Touch a key or the pointer and they step aside for your password.
 - Neon Rim, an edge light that follows the notch.
 - A bar at the top that changes the scene with one click. **Stages** brings back the cover and lyrics side by side.
