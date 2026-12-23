@@ -70,6 +70,8 @@ struct StageBackdropView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var music: MusicMonitor
     let audio: AudioSyncEngine
+    /// A scene brings its own picture, so nothing is drawn behind it.
+    var isCovered = false
 
     private var pal: AlbumPalette {
         settings.effectivePalette(from: music.palette)
@@ -80,6 +82,10 @@ struct StageBackdropView: View {
     }
 
     var body: some View {
+        if isCovered { Color.black.ignoresSafeArea() } else { backdrop }
+    }
+
+    private var backdrop: some View {
         GeometryReader { geo in
             ZStack {
                 (isLight ? Color(red: 0.95, green: 0.95, blue: 0.97) : Color.black)

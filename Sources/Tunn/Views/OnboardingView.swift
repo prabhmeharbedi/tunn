@@ -31,6 +31,13 @@ struct OnboardingView: View {
                         .toggleStyle(SettingsToggleStyle())
                     caption("macOS asks for System Audio Recording. Sound is analyzed on this Mac and never saved or sent anywhere.")
                 }
+                if LockScreenStage.isSupported {
+                    SettingsCard(title: "Take Over the Lock Screen", theme: theme) {
+                        Toggle("Lyrics on the lock screen", isOn: $settings.lockScreenEnabled)
+                            .toggleStyle(SettingsToggleStyle())
+                        caption("Lock your Mac while a song plays and the lyrics carry on. Touch any key and they make way for your password.")
+                    }
+                }
                 Button(action: onFinish) {
                     Text(isConnected ? "Start Tunn" : "Continue without a player")
                         .font(.system(size: 14, weight: .semibold))

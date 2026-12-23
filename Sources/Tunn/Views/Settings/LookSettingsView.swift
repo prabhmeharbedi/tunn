@@ -45,11 +45,16 @@ struct LookSettingsView: View {
             Text(settings.lyricStyle.subtitle)
                 .font(.caption)
                 .foregroundStyle(theme.ink.opacity(0.65))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
-                ForEach(LyricStyle.allCases) { style in
-                    lyricStyleButton(style)
-                }
-            }
+            styleGrid("Full picture", LyricStyle.scenes)
+            styleGrid("Beside the cover", LyricStyle.columns)
+        }
+    }
+
+    @ViewBuilder
+    private func styleGrid(_ title: String, _ styles: [LyricStyle]) -> some View {
+        Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(theme.ink.opacity(0.8))
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+            ForEach(styles) { lyricStyleButton($0) }
         }
     }
 

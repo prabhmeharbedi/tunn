@@ -19,10 +19,10 @@ struct PartySceneView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let isVinyl = settings.stageBackdrop == .vinylStage
+            let isVinyl = settings.stageBackdrop == .vinylStage && settings.lyricStyle.scene == nil
             let badge = max(52, geo.size.height * 0.085)
             ZStack(alignment: .bottomLeading) {
-                StageBackdropView(settings: settings, music: music, audio: audio)
+                StageBackdropView(settings: settings, music: music, audio: audio, isCovered: showsLyrics && settings.lyricStyle.scene != nil)
                 if showsLyrics {
                     StageSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, layout: .centerLyrics,
                                    insets: NSEdgeInsets(top: geo.size.height * Self.safeMargin, left: geo.size.width * Self.safeMargin,

@@ -61,6 +61,7 @@ final class OverlayWindowManager: ObservableObject {
     @Published var isStandbyOpen: Bool = false
 
     let party = PartyMode()
+    let lockScreen = LockScreenStage()
 
     private var edgeWindows: [UInt32: ClickThroughPanel] = [:]
     private var wallpaperWindows: [UInt32: NSWindow] = [:]
@@ -109,6 +110,7 @@ final class OverlayWindowManager: ObservableObject {
             .store(in: &cancellables)
 
         party.setup(settings: settings, music: music, lyrics: lyrics, audio: audio)
+        lockScreen.setup(settings: settings, music: music, lyrics: lyrics, audio: audio)
         syncAllOverlays()
     }
 
@@ -162,7 +164,7 @@ final class OverlayWindowManager: ObservableObject {
                 panel.ignoresMouseEvents = true
                 panel.level = .statusBar
                 panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-                panel.contentView = NSHostingView(rootView: EdgeLightView(settings: settings, music: music, audio: audio))
+                panel.contentView = NSHostingView(rootView: EdgeLightView(settings: settings, music: music, audio: audio, notch: screen.notchSize))
                 panel.setFrame(screen.frame, display: true)
                 panel.orderFrontRegardless()
                 edgeWindows[id] = panel
@@ -182,11 +184,14 @@ final class OverlayWindowManager: ObservableObject {
 
         let screen = NSScreen.main ?? NSScreen.screens.first
         let screenFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        // A scene uses the whole screen, so it is never in the way of clicks.
+        let isScene = settings.lyricStyle.scene != nil
         let isCompactPill = (settings.lyricStyle == .glassPill)
-        let panelW: CGFloat = isCompactPill ? min(540, screenFrame.width * 0.45) : min(780, screenFrame.width * 0.65)
-        let panelH: CGFloat = isCompactPill ? 120 : 260
+        let panelW: CGFloat = isScene ? screenFrame.width : isCompactPill ? min(540, screenFrame.width * 0.45) : min(780, screenFrame.width * 0.65)
+        let panelH: CGFloat = isScene ? screenFrame.height : isCompactPill ? 120 : 260
 
         let targetOrigin: NSPoint = {
+            if isScene { return screenFrame.origin }
             switch settings.lyricPlacement {
             case .center:
                 return NSPoint(x: screenFrame.midX - panelW / 2, y: screenFrame.midY - panelH / 2)
@@ -208,7 +213,7 @@ final class OverlayWindowManager: ObservableObject {
         let targetBehavior: NSWindow.CollectionBehavior = isDesktopOnly
             ? [.canJoinAllSpaces, .stationary, .ignoresCycle]
             : [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-        let effectiveClickThrough = isDesktopOnly ? true : settings.lyricsClickThrough
+        let effectiveClickThrough = isDesktopOnly || isScene ? true : settings.lyricsClickThrough
 
         if let panel = lyricsPanel {
             panel.level = targetLevel
@@ -422,7 +427,9 @@ final class OverlayWindowManager: ObservableObject {
 
     // MARK: - 7. Ambient Standby / Lock Screen Scene (⌃⌥L)
 
+    /// With the lock screen turned on this locks the Mac. Otherwise it opens a scene that looks like one.
     func toggleStandby() {
+        if !isStandbyOpen, settings?.lockScreenEnabled == true, LockScreenStage.isSupported, lockScreen.lockMac() { return }
         if isStandbyOpen {
             closeStandby()
         } else {

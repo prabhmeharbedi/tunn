@@ -15,6 +15,11 @@ extension LyricStyle {
         }
     }
 
+    /// These draw their own background, so they cannot float over other windows.
+    var hidesWhatIsBehind: Bool { self == .depth || self == .rain }
+    /// The closest style for lyrics that float over the desktop.
+    var floating: LyricStyle { hidesWhatIsBehind ? .drift : self }
+
     static let scenes: [LyricStyle] = [.depth, .drift, .constellation, .wheel, .wall, .orbit, .flight, .gravity, .rain]
     static let columns: [LyricStyle] = allCases.filter { !scenes.contains($0) }
 }

@@ -68,7 +68,7 @@ private let snapshotDirectory = ProcessInfo.processInfo.environment["TUNN_SNAPSH
     try await write(welcome, size: CGSize(width: 980, height: 660), to: folder.appendingPathComponent("Welcome.png"))
 }
 
-private let snapshotLyrics = """
+let snapshotLyrics = """
 [00:01.00]मेरे साथ चलो
 [00:04.00]तेरी आँखों में दिखता है सारा जहाँ मेरा, ओ मेरे दिलदार
 [00:09.00]ਤੇਰੇ ਬਿਨਾਂ ਜੀਣਾ ਨਹੀਂ ਮੈਨੂੰ

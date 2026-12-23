@@ -43,11 +43,23 @@ private func json(_ values: [String: Any]) throws -> Data {
             "wallpaperBlur": 41
         ]), forKey: currentKey)
         let settings = AppSettings(syncDefaults: store)
-        #expect(settings.edgeStyle == .ribbon)
+        #expect(settings.edgeStyle == .neon)
         #expect(settings.lyricFontSize == 34)
         #expect(settings.eqBands.count == AppSettings.eqFrequencies.count)
         #expect(settings.miniPlayerEnabled)
         #expect(settings.wallpaperBlur == 41)
+    }
+}
+
+/// The first look changed in 1.2: the old default moves once, a style that was picked stays.
+@Test @MainActor func oldFirstLookMovesOnce() throws {
+    try withStore { store in
+        store.set(try json(["lyricStyle": "Classic Karaoke", "edgeStyle": "Comet"]), forKey: currentKey)
+        let first = AppSettings(syncDefaults: store)
+        #expect(first.lyricStyle == .depth)
+        #expect(first.edgeStyle == .comet)
+        first.lyricStyle = .classicKaraoke
+        #expect(AppSettings(syncDefaults: store).lyricStyle == .classicKaraoke)
     }
 }
 

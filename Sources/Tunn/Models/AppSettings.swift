@@ -14,8 +14,9 @@ final class AppSettings: ObservableObject {
     // Lighting (glows around Tunn app window; whole-monitor glow is separate opt-in)
     @Published var edgeLightEnabled: Bool = true { didSet { save() } }
     @Published var wholeScreenEdgeLight: Bool = false { didSet { save() } }
-    @Published var edgeStyle: EdgeLightStyle = .ribbon { didSet { save() } }
-    @Published var edgeThickness: Double = 28 { didSet { save() } }
+    @Published var edgeStyle: EdgeLightStyle = .neon { didSet { save() } }
+    static let normalEdgeThickness = 28.0
+    @Published var edgeThickness: Double = normalEdgeThickness { didSet { save() } }
     @Published var edgeBlur: Double = 26 { didSet { save() } }
     @Published var edgeOpacity: Double = 0.85 { didSet { save() } }
     @Published var edgeSpeed: Double = 1.0 { didSet { save() } }
@@ -61,7 +62,7 @@ final class AppSettings: ObservableObject {
 
     // Lyrics (Desktop overlay off by default — live lyrics render inside Tunn Stage!)
     @Published var lyricsEnabled: Bool = false { didSet { save() } }
-    @Published var lyricStyle: LyricStyle = .classicKaraoke { didSet { save() } }
+    @Published var lyricStyle: LyricStyle = .depth { didSet { save() } }
     @Published var lyricFont: LyricFontChoice = .sans { didSet { save() } }
     static let normalLyricSize = 34.0
     @Published var lyricFontSize: Double = normalLyricSize { didSet { save() } }
@@ -83,6 +84,11 @@ final class AppSettings: ObservableObject {
     @Published var standbyShowClock: Bool = true { didSet { save() } }
     @Published var standbyShowAlbum: Bool = true { didSet { save() } }
     @Published var standbyMinimalBlack: Bool = false { didSet { save() } }
+
+    // Lock screen. Off until someone asks for it.
+    @Published var lockScreenEnabled: Bool = false { didSet { save() } }
+    @Published var lockScreenBackdrop: LockScreenBackdrop = .black { didSet { save() } }
+    @Published var lockScreenControls: Bool = true { didSet { save() } }
 
     // Audio FX
     @Published var audioFXEnabled: Bool = false { didSet { save() } }
@@ -250,6 +256,9 @@ final class AppSettings: ObservableObject {
         field("standbyShowClock", \.standbyShowClock),
         field("standbyShowAlbum", \.standbyShowAlbum),
         field("standbyMinimalBlack", \.standbyMinimalBlack),
+        field("lockScreenEnabled", \.lockScreenEnabled),
+        field("lockScreenBackdrop", \.lockScreenBackdrop),
+        field("lockScreenControls", \.lockScreenControls),
         field("audioFXEnabled", \.audioFXEnabled),
         field("audioFXPreset", \.audioFXPreset),
         field("fxPitchCents", \.fxPitchCents),
@@ -280,6 +289,11 @@ final class AppSettings: ObservableObject {
         }
         if eqBands.count != Self.eqFrequencies.count {
             eqBands = Array(repeating: 0, count: Self.eqFrequencies.count)
+        }
+        // The first look changed in 1.2. Anyone still on the old one moves to the new one, once.
+        if values["lockScreenEnabled"] == nil {
+            if lyricStyle == .classicKaraoke { lyricStyle = .depth }
+            if edgeStyle == .ribbon { edgeStyle = .neon }
         }
         // Someone upgrading from 1.0 already granted access, so skip the welcome screen.
         if legacy != nil { hasCompletedOnboarding = true }

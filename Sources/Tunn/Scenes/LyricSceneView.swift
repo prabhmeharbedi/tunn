@@ -10,7 +10,6 @@ struct LyricSceneView: View {
     let scene: LyricScene.Type
     var insets = NSEdgeInsets()
     var textBoost: CGFloat = 1
-    var isAlwaysSeen = false
 
     @ObservedObject private var covers = SceneCovers.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,7 +18,7 @@ struct LyricSceneView: View {
     var body: some View {
         GeometryReader { geo in
             SceneSurface(
-                scene: scene, stage: stage(geo.size), isPlaying: music.isPlaying, isAlwaysSeen: isAlwaysSeen,
+                scene: scene, stage: stage(geo.size), isPlaying: music.isPlaying,
                 moment: { [settings, music, audio] in
                     SceneMoment(time: music.currentPosition + settings.lyricsOffsetSeconds,
                                 beat: audio.beatPulse, bass: audio.bass, energy: audio.energy)
@@ -43,11 +42,10 @@ struct LyricSceneView: View {
     }
 }
 
-private struct SceneSurface: NSViewRepresentable {
+struct SceneSurface: NSViewRepresentable {
     let scene: LyricScene.Type
     let stage: SceneStage
     let isPlaying: Bool
-    let isAlwaysSeen: Bool
     let moment: () -> SceneMoment
 
     func makeNSView(context: Context) -> SceneHostView { SceneHostView(frame: .zero) }
@@ -55,7 +53,6 @@ private struct SceneSurface: NSViewRepresentable {
     func updateNSView(_ view: SceneHostView, context: Context) {
         view.moment = moment
         view.show(scene, on: stage)
-        view.isAlwaysSeen = isAlwaysSeen
         view.isPlaying = isPlaying
         if !isPlaying { view.drawNow() }
     }

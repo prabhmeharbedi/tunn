@@ -6,6 +6,7 @@ struct DesktopSettingsView: View {
     let theme: SettingsTheme
 
     var body: some View {
+        if LockScreenStage.isSupported { LockScreenSettingsCard(settings: settings, stage: overlays.lockScreen, theme: theme) }
         SettingsCard(title: "Mini-Player", theme: theme) {
             Toggle("Show mini-player", isOn: $settings.miniPlayerEnabled)
             if settings.miniPlayerEnabled {
@@ -41,14 +42,16 @@ struct DesktopSettingsView: View {
 
     @ViewBuilder
     private var lyricOverlayOptions: some View {
-        SettingsChoiceGrid(
-            options: LyricPlacement.allCases, selection: $settings.lyricPlacement, columns: 3, theme: theme, label: \.rawValue
-        )
+        if settings.lyricStyle.scene == nil {
+            SettingsChoiceGrid(
+                options: LyricPlacement.allCases, selection: $settings.lyricPlacement, columns: 3, theme: theme, label: \.rawValue
+            )
+        }
         Toggle("Keep above other apps", isOn: Binding(
             get: { settings.lyricLayerMode == .floating },
             set: { settings.lyricLayerMode = $0 ? .floating : .desktop }
         ))
-        if settings.lyricLayerMode == .floating {
+        if settings.lyricLayerMode == .floating, settings.lyricStyle.scene == nil {
             Toggle("Let clicks pass through", isOn: $settings.lyricsClickThrough)
             Text(settings.lyricsClickThrough ? "Turn this off to drag the lyrics anywhere." : "Drag the lyrics to move them.")
                 .font(.caption)

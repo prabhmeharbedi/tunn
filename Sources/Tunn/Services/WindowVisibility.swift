@@ -6,6 +6,8 @@ import SwiftUI
 enum WindowVisibility {
     static func isVisible(_ window: NSWindow?) -> Bool {
         guard let window else { return false }
+        // macOS says that windows over the lock screen are covered.
+        if window is LockScreenPanel { return window.isVisible }
         return window.isVisible && window.occlusionState.contains(.visible)
     }
 

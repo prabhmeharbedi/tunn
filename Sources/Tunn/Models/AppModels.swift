@@ -85,6 +85,7 @@ struct LyricLine: Identifiable, Equatable {
 // MARK: - Lighting Styles
 
 enum EdgeLightStyle: String, CaseIterable, Identifiable, Codable {
+    case neon = "Neon Rim"
     case ribbon = "Ribbon"
     case auraWash = "Aura Wash"
     case pulseRim = "Pulse Rim"
@@ -102,6 +103,7 @@ enum EdgeLightStyle: String, CaseIterable, Identifiable, Codable {
 
     var subtitle: String {
         switch self {
+        case .neon: return "A bright tube of light that flows around the screen and its notch"
         case .ribbon: return "Travelling colour ribbon orbiting your bezel"
         case .auraWash: return "Soft full-frame ambient album bloom"
         case .pulseRim: return "Crisp neon rim that thumps on bass hits"

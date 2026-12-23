@@ -22,8 +22,8 @@ final class PartyMode: ObservableObject {
     private var shownScreen: UInt32?
     /// The TV that Automatic found. The party waits for it instead of moving to the Mac's own screen.
     private var foundTV: String?
-    private var stageBefore: StageBackdropMode?
-    private var stageFromParty: StageBackdropMode?
+    private var lookBefore: Look?
+    private var lookFromParty: Look?
     private var awake: NSObjectProtocol?
     private var screenObserver: NSObjectProtocol?
     private var subscriptions: Set<AnyCancellable> = []
@@ -62,7 +62,7 @@ final class PartyMode: ObservableObject {
 
     func start() {
         guard !isOn, let settings else { return }
-        stageBefore = settings.stageBackdrop
+        lookBefore = Look(settings)
         awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "Party Mode")
         phase = .waiting(screen: settings.partyScreen)
         showOnBestScreen()
@@ -76,9 +76,9 @@ final class PartyMode: ObservableObject {
         if let awake { ProcessInfo.processInfo.endActivity(awake) }
         awake = nil
         // Only undo what the party changed.
-        if let stageBefore, let stageFromParty, settings?.stageBackdrop == stageFromParty { settings?.stageBackdrop = stageBefore }
-        stageBefore = nil
-        stageFromParty = nil
+        if let settings, let lookBefore, Look(settings) == lookFromParty { lookBefore.apply(to: settings) }
+        lookBefore = nil
+        lookFromParty = nil
         foundTV = nil
         hue.stopShow()
     }
@@ -125,8 +125,26 @@ final class PartyMode: ObservableObject {
 
     private func changeLook() {
         guard isOn, let settings, settings.partyChangesLook else { return }
-        let next = Self.looks.firstIndex(of: settings.stageBackdrop).map { ($0 + 1) % Self.looks.count } ?? 0
-        settings.stageBackdrop = Self.looks[next]
-        stageFromParty = Self.looks[next]
+        // Someone who watches scenes gets the next scene, and someone who watches stages the next stage.
+        if settings.lyricStyle.scene != nil {
+            settings.lyricStyle = Self.next(after: settings.lyricStyle, in: LyricStyle.scenes)
+        } else {
+            settings.stageBackdrop = Self.next(after: settings.stageBackdrop, in: Self.looks)
+        }
+        lookFromParty = Look(settings)
+    }
+
+    private static func next<T: Equatable>(after current: T, in list: [T]) -> T {
+        list[list.firstIndex(of: current).map { ($0 + 1) % list.count } ?? 0]
+    }
+
+    /// What the party changes from song to song.
+    private struct Look: Equatable {
+        let stage: StageBackdropMode
+        let style: LyricStyle
+
+        @MainActor init(_ settings: AppSettings) { (stage, style) = (settings.stageBackdrop, settings.lyricStyle) }
+
+        @MainActor func apply(to settings: AppSettings) { (settings.stageBackdrop, settings.lyricStyle) = (stage, style) }
     }
 }

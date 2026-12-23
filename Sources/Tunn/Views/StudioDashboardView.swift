@@ -19,7 +19,11 @@ struct StudioDashboardView: View {
     }
 
     private var isLightUI: Bool {
-        settings.appearanceMode == .light && !settings.stageBackdrop.isAlwaysDark
+        settings.appearanceMode == .light && !settings.stageBackdrop.isAlwaysDark && !showsScene
+    }
+
+    private var showsScene: Bool {
+        StageContentView.showsScene(settings: settings, lyrics: lyrics, layout: settings.stageLayout)
     }
 
     private var uiInk: Color {
@@ -46,9 +50,9 @@ struct StudioDashboardView: View {
                     // 2. Minimal Auto-Hiding Liquid Glass Chrome (Top-Center Mode Pill + Top-Right Settings + Single Bottom Player Pill)
                     VStack {
                         ZStack {
-                            // Top-Center Floating Liquid Glass Backdrop Mode Pill (1-click switching!)
+                            // Top-Center Floating Liquid Glass Look Bar (1-click switching!)
                             VStack(spacing: 8) {
-                                topBackdropGlassPill
+                                LookBar(settings: settings, ink: uiInk, accent: pal.primary, isLight: isLightUI, onPick: bumpHUD)
                                 UpdateNotice(updates: updates, ink: uiInk, isLight: isLightUI)
                             }
 
@@ -96,7 +100,7 @@ struct StudioDashboardView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
-                StageBackdropView(settings: settings, music: music, audio: audio)
+                StageBackdropView(settings: settings, music: music, audio: audio, isCovered: showsScene)
             )
             .overlay {
                 if settings.edgeLightEnabled {
@@ -118,51 +122,6 @@ struct StudioDashboardView: View {
         .onAppear {
             bumpHUD()
         }
-    }
-
-    // MARK: - Top-Center Floating Liquid Glass Backdrop Switcher (1-Click, Auto-Hiding)
-
-    private var topBackdropGlassPill: some View {
-        ViewThatFits(in: .horizontal) {
-            backdropPill(showsEveryLabel: true)
-            backdropPill(showsEveryLabel: false)
-        }
-    }
-
-    /// A narrow window shows icons only, with a label on the selected stage.
-    private func backdropPill(showsEveryLabel: Bool) -> some View {
-        HStack(spacing: 3) {
-            ForEach(StageBackdropMode.allCases) { mode in
-                let active = settings.stageBackdrop == mode
-                Button {
-                    withAnimation(.spring(response: 0.30, dampingFraction: 0.85)) {
-                        settings.stageBackdrop = mode
-                    }
-                    bumpHUD()
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: mode.icon)
-                            .font(.system(size: 11, weight: .semibold))
-                        if showsEveryLabel || active {
-                            Text(mode.label)
-                                .font(.system(size: 11.5, weight: active ? .semibold : .medium))
-                                .fixedSize()
-                        }
-                    }
-                    .foregroundStyle(active ? .white : uiInk.opacity(0.72))
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 6)
-                    .background(active ? pal.primary.opacity(isLightUI ? 0.85 : 0.48) : .clear, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .help(mode.label)
-                .accessibilityLabel(mode.label)
-                .accessibilityAddTraits(active ? .isSelected : [])
-            }
-
-        }
-        .padding(4)
-        .liquidGlassCapsule(tint: isLightUI ? Color.white.opacity(0.45) : Color.black.opacity(0.22), interactive: true)
     }
 
     // MARK: - Minimal Top-Right Pill (Layout + Settings)
@@ -279,21 +238,7 @@ struct StudioDashboardView: View {
             // Just 2 Clean Menus: Lyric Style + Audio FX
             HStack(spacing: 6) {
                 Menu {
-                    Section("Lyric Style") {
-                        ForEach(LyricStyle.allCases) { style in
-                            Button {
-                                withAnimation(.easeInOut(duration: 0.25)) {
-                                    settings.lyricStyle = style
-                                }
-                            } label: {
-                                if settings.lyricStyle == style {
-                                    Label(style.rawValue, systemImage: "checkmark")
-                                } else {
-                                    Text(style.rawValue)
-                                }
-                            }
-                        }
-                    }
+                    LyricStylePicker(settings: settings)
                     Section("Sync Nudge (\(String(format: "%+.1fs", settings.lyricsOffsetSeconds)))") {
                         Text(lyrics.statusMessage)
                         Button("Earlier (+0.1s)") { settings.lyricsOffsetSeconds = min(15, settings.lyricsOffsetSeconds + 0.1) }

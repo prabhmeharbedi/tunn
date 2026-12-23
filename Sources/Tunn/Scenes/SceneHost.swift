@@ -9,13 +9,13 @@ class SceneHostView: NSView {
     /// Where the song is now, and what it sounds like.
     var moment: () -> SceneMoment = { SceneMoment(time: 0) }
     var isPlaying = false { didSet { if isPlaying != oldValue { update() } } }
-    /// Windows over the lock screen say that they cannot be seen, although they can.
-    var isAlwaysSeen = false { didSet { update() } }
-
     private(set) var scene: LyricScene?
     private var stage: SceneStage?
     private var link: CADisplayLink?
     private var sight: NSObjectProtocol?
+    /// Keeps the picture moving where the display link stands still, which can happen over the lock screen.
+    private var standIn: Timer?
+    private var lastTick = 0.0
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -62,6 +62,8 @@ class SceneHostView: NSView {
         sight = nil
         link?.invalidate()
         link = nil
+        standIn?.invalidate()
+        standIn = nil
         guard let window else { return }
         sight = NotificationCenter.default.addObserver(
             forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main
@@ -74,12 +76,30 @@ class SceneHostView: NSView {
         update()
     }
 
-    @objc private func tick() { drawNow() }
+    @objc private func tick() {
+        lastTick = CACurrentMediaTime()
+        drawNow()
+    }
+
+    private func watchLink() {
+        standIn?.invalidate()
+        standIn = nil
+        guard window is LockScreenPanel, link?.isPaused == false else { return }
+        let timer = Timer(timeInterval: 1 / Double(Self.framesPerSecond), repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, CACurrentMediaTime() - self.lastTick > 0.1 else { return }
+                self.drawNow()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        standIn = timer
+    }
 
     private func update() {
-        let runs = isPlaying && scene != nil && (isAlwaysSeen || WindowVisibility.isVisible(window))
+        let runs = isPlaying && scene != nil && WindowVisibility.isVisible(window)
         guard link?.isPaused == runs else { return }
         link?.isPaused = !runs
+        watchLink()
         // Shows the right words after a pause or a seek while nothing was moving.
         if !runs { drawNow() }
     }

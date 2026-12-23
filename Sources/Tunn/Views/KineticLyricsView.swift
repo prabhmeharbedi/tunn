@@ -13,6 +13,7 @@ struct KineticLyricsView: View {
     var forceFullScale: Bool
     var displayScale: CGFloat
     var onPillExpand: (() -> Void)?
+    var sceneInsets = NSEdgeInsets()
 
     static let stageTextBoost: CGFloat = 1.25
 
@@ -25,8 +26,10 @@ struct KineticLyricsView: View {
         audio: AudioSyncEngine,
         forceFullScale: Bool = false,
         displayScale: CGFloat = 1.0,
-        onPillExpand: (() -> Void)? = nil
+        onPillExpand: (() -> Void)? = nil,
+        sceneInsets: NSEdgeInsets = NSEdgeInsets()
     ) {
+        self.sceneInsets = sceneInsets
         self._settings = ObservedObject(wrappedValue: settings)
         self._music = ObservedObject(wrappedValue: music)
         self._lyrics = ObservedObject(wrappedValue: lyrics)
@@ -65,14 +68,17 @@ struct KineticLyricsView: View {
         isLightUI ? Color(white: 0.08) : .white
     }
 
+    /// Otherwise the lyrics float over the desktop.
+    private var isOnStage: Bool { forceFullScale }
+
     private var usesContinuousRoll: Bool {
         settings.lyricStyle.fillsColumn
     }
 
     var body: some View {
         Group {
-            if let scene = settings.lyricStyle.scene, !lyrics.lines.isEmpty {
-                LyricSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, scene: scene)
+            if let scene = (isOnStage ? settings.lyricStyle : settings.lyricStyle.floating).scene, !lyrics.lines.isEmpty {
+                LyricSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, scene: scene, insets: sceneInsets)
             } else if !lyrics.lines.isEmpty {
                 if usesContinuousRoll {
                     // Full-song continuous rolling sheet (zero sliding-window popping; equatable so 60fps only ticks active words!)
@@ -108,8 +114,8 @@ struct KineticLyricsView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: frameAlignment)
-        .padding(.horizontal, usesContinuousRoll ? 0 : 24)
-        .padding(.vertical, usesContinuousRoll ? 0 : 24)
+        .padding(.horizontal, usesContinuousRoll || settings.lyricStyle.scene != nil ? 0 : 24)
+        .padding(.vertical, usesContinuousRoll || settings.lyricStyle.scene != nil ? 0 : 24)
     }
 
     private var frameAlignment: Alignment {

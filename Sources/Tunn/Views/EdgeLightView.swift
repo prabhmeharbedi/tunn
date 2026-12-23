@@ -4,6 +4,8 @@ struct EdgeLightView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var music: MusicMonitor
     let audio: AudioSyncEngine
+    /// The camera housing, when the light runs along the edge of a real screen.
+    var notch: CGSize?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Reduce Motion swaps the flashing style for a calm one and slows the rest.
@@ -12,6 +14,36 @@ struct EdgeLightView: View {
     }
 
     var body: some View {
+        if style == .neon { neon } else { drawn }
+    }
+
+    /// Drawn by Core Animation, so it stays sharp on large screens and costs very little.
+    private var neon: some View {
+        GeometryReader { geo in
+            SceneSurface(
+                scene: RimScene.self,
+                stage: SceneStage(
+                    size: geo.size, scale: 2, songID: "", title: "", artist: "", lines: [],
+                    palette: ScenePalette(settings.effectivePalette(from: music.palette)),
+                    textScale: CGFloat(settings.edgeThickness / AppSettings.normalEdgeThickness),
+                    // The rim reads the housing's size from here.
+                    insets: NSEdgeInsets(top: notch?.height ?? 0, left: notch?.width ?? 0, bottom: 0, right: 0),
+                    reducesMotion: reduceMotion
+                ),
+                isPlaying: music.isPlaying,
+                moment: { [settings, music, audio] in
+                    let answers = settings.beatSyncEnabled
+                    return SceneMoment(time: music.currentPosition * settings.edgeSpeed, beat: answers ? audio.beatPulse : 0,
+                                       bass: answers ? audio.bass : 0, energy: audio.energy)
+                }
+            )
+        }
+        .opacity(music.isPlaying ? settings.edgeOpacity : 0)
+        .animation(.easeInOut(duration: 0.6), value: music.isPlaying)
+        .allowsHitTesting(false)
+    }
+
+    private var drawn: some View {
         LiveTimeline(fps: 30, isPlaying: music.isPlaying) { date in
             let t = date.timeIntervalSinceReferenceDate * settings.edgeSpeed * (reduceMotion ? 0.3 : 1)
             let pal = settings.effectivePalette(from: music.palette)
@@ -25,6 +57,7 @@ struct EdgeLightView: View {
                 let rect = CGRect(origin: .zero, size: size)
 
                 switch style {
+                case .neon: break
                 case .ribbon:
                     drawRibbon(ctx: &ctx, rect: rect, t: t, thickness: baseThick, pal: pal, energy: audio.energy)
                 case .auraWash:

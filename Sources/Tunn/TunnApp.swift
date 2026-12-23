@@ -91,6 +91,7 @@ final class AppCoordinator: ObservableObject {
         hotKeys.unregisterAll()
         playerKeys.stop()
         updates.stop()
+        overlays.lockScreen.stop()
         audio.stopTapAndFX(waitUntilDone: true)
         music.stop()
     }
@@ -186,11 +187,21 @@ struct TunnApp: App {
 
             Divider()
 
+            Menu("Lyric Style") { LyricStylePicker(settings: coordinator.settings) }
+            if LockScreenStage.isSupported {
+                Toggle("Lyrics on the Lock Screen", isOn: Binding(
+                    get: { coordinator.settings.lockScreenEnabled },
+                    set: { coordinator.settings.lockScreenEnabled = $0 }
+                ))
+            }
+
+            Divider()
+
             Toggle("Edge Lighting (⌃⌥E)", isOn: Binding(
                 get: { coordinator.settings.edgeLightEnabled },
                 set: { coordinator.settings.edgeLightEnabled = $0 }
             ))
-            Toggle("Kinetic Lyrics", isOn: Binding(
+            Toggle("Lyrics on the Desktop", isOn: Binding(
                 get: { coordinator.settings.lyricsEnabled },
                 set: { coordinator.settings.lyricsEnabled = $0 }
             ))
@@ -211,7 +222,9 @@ struct TunnApp: App {
 
             Button("Full-Screen Album (⌃⌥Space)") { coordinator.overlays.toggleFullScreen() }
             Button("Party Mode (⌃⌥P)") { coordinator.overlays.toggleParty() }
-            Button("Standby Lock Scene (⌃⌥L)") { coordinator.overlays.toggleStandby() }
+            Button(coordinator.settings.lockScreenEnabled && LockScreenStage.isSupported ? "Lock With Lyrics (⌃⌥L)" : "Standby Scene (⌃⌥L)") {
+                coordinator.overlays.toggleStandby()
+            }
 
             Divider()
 

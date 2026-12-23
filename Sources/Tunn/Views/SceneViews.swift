@@ -19,7 +19,10 @@ struct FullScreenSceneView: View {
     var body: some View {
         ZStack {
             // Stage backdrop
-            StageBackdropView(settings: settings, music: music, audio: audio)
+            StageBackdropView(
+                settings: settings, music: music, audio: audio,
+                isCovered: StageContentView.showsScene(settings: settings, lyrics: lyrics, layout: settings.stageLayout)
+            )
 
             StageSceneView(settings: settings, music: music, lyrics: lyrics, audio: audio, layout: settings.stageLayout)
 
