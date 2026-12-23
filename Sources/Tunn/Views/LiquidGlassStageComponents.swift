@@ -178,8 +178,8 @@ struct StageBackdropView: View {
 
     // 30fps fluid MeshGradient fallback + blurred album undertone
     private var liquidMeshLayer: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: !music.isPlaying)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate * 0.36
+        LiveTimeline(fps: 24, isPlaying: music.isPlaying) { date in
+            let t = date.timeIntervalSinceReferenceDate * 0.36
             let beat = Float(audio.beatPulse)
             let bass = Float(audio.bass)
             let mids = Float(audio.mids)
@@ -233,8 +233,8 @@ struct StageBackdropView: View {
     }
 
     private var motionArtworkLayer: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !music.isPlaying)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+        LiveTimeline(fps: 20, isPlaying: music.isPlaying) { date in
+            let t = date.timeIntervalSinceReferenceDate
             let beat = Double(audio.beatPulse)
             let driftX = sin(t * 0.20) * 32
             let driftY = cos(t * 0.16) * 20
@@ -280,8 +280,8 @@ struct StageBackdropView: View {
 
     // Delicate floating light dust motes (15fps Canvas, paused when idle — negligible CPU)
     private var ambientBokehLayer: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: !music.isPlaying)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+        LiveTimeline(fps: 15, isPlaying: music.isPlaying) { date in
+            let t = date.timeIntervalSinceReferenceDate
             let energy = Double(audio.beatPulse) * 0.5 + Double(audio.highs) * 0.5
 
             SoftCanvas(shrink: 4) { ctx, size in
@@ -435,6 +435,7 @@ struct AlbumArtworkShowcaseView: View {
 
             if showSpectrum, music.currentTrack.source != .none {
                 LiveSpectrumCanvas(
+                    timeline: music.timeline,
                     audio: audio,
                     pal: pal,
                     coverSize: coverSize,
@@ -453,8 +454,8 @@ private struct VinylDiscSpinner: View {
     let isPlaying: Bool
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isPlaying)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+        LiveTimeline(fps: 30, isPlaying: isPlaying) { date in
+            let t = date.timeIntervalSinceReferenceDate
             let vinylAngle = (t * 28.0).truncatingRemainder(dividingBy: 360)
             ZStack {
                 Circle()
@@ -496,6 +497,8 @@ private struct VinylDiscSpinner: View {
 
 /// Single-pass 30fps GPU Canvas spectrum ribbon — replaces 28 individual shadowed SwiftUI Capsules (~15% CPU saved!).
 private struct LiveSpectrumCanvas: View {
+    /// Drawn on the same tick as the lyrics. A clock of its own made SwiftUI lay the window out twice as often.
+    @ObservedObject var timeline: PlaybackTimeline
     let audio: AudioSyncEngine
     let pal: AlbumPalette
     let coverSize: CGFloat
@@ -508,38 +511,36 @@ private struct LiveSpectrumCanvas: View {
         let barSpacing = max(3.5, coverSize * 0.012)
         let totalW = CGFloat(barCount) * barW + CGFloat(barCount - 1) * barSpacing
 
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isPlaying)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            Canvas { ctx, size in
-                let midY = size.height / 2.0
-                let gradient = Gradient(colors: [pal.primary, pal.accent, pal.secondary])
-                let shading = GraphicsContext.Shading.linearGradient(
-                    gradient,
-                    startPoint: CGPoint(x: 0, y: size.height),
-                    endPoint: CGPoint(x: 0, y: 0)
-                )
+        let t = timeline.position
+        Canvas { ctx, size in
+            let midY = size.height / 2.0
+            let gradient = Gradient(colors: [pal.primary, pal.accent, pal.secondary])
+            let shading = GraphicsContext.Shading.linearGradient(
+                gradient,
+                startPoint: CGPoint(x: 0, y: size.height),
+                endPoint: CGPoint(x: 0, y: 0)
+            )
 
-                for i in 0..<barCount {
-                    let mirrorIdx = abs(i - 14)
-                    let specIdx = min(23, Int(Double(mirrorIdx) * 1.55))
-                    let rawVal = max(0.0, min(1.0, Double(audio.spectrum[specIdx])))
-                    let boosted = pow(rawVal, 0.52)
-                    let arch = 1.0 - (Double(mirrorIdx) / 16.0) * 0.45
-                    let organicWave = isPlaying
-                        ? (0.14 + 0.14 * sin(t * 4.2 + Double(i) * 0.55) + 0.08 * cos(t * 7.1 - Double(i) * 0.35)) * arch
-                        : 0.05
-                    let level = isPlaying ? max(organicWave, boosted * arch) : 0.05
-                    let h = max(5, CGFloat(level) * maxBarH)
-                    let x = barSpacing + CGFloat(i) * (barW + barSpacing)
-                    let rect = CGRect(x: x, y: midY - h / 2.0, width: barW, height: h)
-                    let path = Path(roundedRect: rect, cornerRadius: barW / 2.0)
-                    // A wide faint bar reads as glow. A real shadow would be blurred again on every frame.
-                    let halo = Path(roundedRect: rect.insetBy(dx: -barSpacing * 0.8, dy: -barSpacing), cornerRadius: barW)
-                    ctx.fill(halo, with: .color(pal.accent.opacity(0.16)))
-                    ctx.fill(path, with: shading)
-                }
+            for i in 0..<barCount {
+                let mirrorIdx = abs(i - 14)
+                let specIdx = min(23, Int(Double(mirrorIdx) * 1.55))
+                let rawVal = max(0.0, min(1.0, Double(audio.spectrum[specIdx])))
+                let boosted = pow(rawVal, 0.52)
+                let arch = 1.0 - (Double(mirrorIdx) / 16.0) * 0.45
+                let organicWave = isPlaying
+                    ? (0.14 + 0.14 * sin(t * 4.2 + Double(i) * 0.55) + 0.08 * cos(t * 7.1 - Double(i) * 0.35)) * arch
+                    : 0.05
+                let level = isPlaying ? max(organicWave, boosted * arch) : 0.05
+                let h = max(5, CGFloat(level) * maxBarH)
+                let x = barSpacing + CGFloat(i) * (barW + barSpacing)
+                let rect = CGRect(x: x, y: midY - h / 2.0, width: barW, height: h)
+                let path = Path(roundedRect: rect, cornerRadius: barW / 2.0)
+                // A wide faint bar reads as glow. A real shadow would be blurred again on every frame.
+                let halo = Path(roundedRect: rect.insetBy(dx: -barSpacing * 0.8, dy: -barSpacing), cornerRadius: barW)
+                ctx.fill(halo, with: .color(pal.accent.opacity(0.16)))
+                ctx.fill(path, with: shading)
             }
-            .frame(width: totalW + barSpacing * 2, height: maxBarH + barSpacing * 2)
         }
+        .frame(width: totalW + barSpacing * 2, height: maxBarH + barSpacing * 2)
     }
 }

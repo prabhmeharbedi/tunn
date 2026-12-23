@@ -12,8 +12,8 @@ struct EdgeLightView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !music.isPlaying)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate * settings.edgeSpeed * (reduceMotion ? 0.3 : 1)
+        LiveTimeline(fps: 30, isPlaying: music.isPlaying) { date in
+            let t = date.timeIntervalSinceReferenceDate * settings.edgeSpeed * (reduceMotion ? 0.3 : 1)
             let pal = settings.effectivePalette(from: music.palette)
             let beatBoost = settings.beatSyncEnabled ? (audio.bass * 0.65 + audio.beatPulse * 0.85) : 0.15
             let baseThick = CGFloat(settings.edgeThickness) * (1.0 + CGFloat(beatBoost) * 0.45)

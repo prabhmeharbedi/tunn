@@ -309,8 +309,8 @@ struct LiveWallpaperView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: !music.isPlaying)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+        LiveTimeline(fps: 24, isPlaying: music.isPlaying) { date in
+            let t = date.timeIntervalSinceReferenceDate
             ZStack {
                 LinearGradient(
                     colors: [pal.deep, pal.primary.opacity(0.55), pal.secondary.opacity(0.45), pal.deep],

@@ -353,12 +353,19 @@ struct StudioDashboardView: View {
 }
 
 private struct StageScrubberBar: View {
-    @ObservedObject var timeline: PlaybackTimeline
+    let timeline: PlaybackTimeline
     let duration: Double
     let ink: Color
     let onSeek: (Double) -> Void
 
+    /// The bar moves less than a pixel at a time, so it does not need to follow every step of the song.
+    private static let steps = 4.0
+
     var body: some View {
+        LiveTimeline(fps: Self.steps, isPlaying: true) { _ in bar }
+    }
+
+    private var bar: some View {
         GeometryReader { geo in
             let pct = duration > 0 ? min(1, max(0, timeline.position / duration)) : 0
             ZStack(alignment: .leading) {

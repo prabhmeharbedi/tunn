@@ -42,6 +42,7 @@ private func processInstructions() -> Double {
 
 /// Prints the billions of processor instructions per second a stage needs at 3440×1300 while a song plays:
 /// TUNN_BENCH="Song Film/Ship (3D Wall),Liquid Silk/Classic Karaoke" scripts/test.sh --filter stageCost
+/// TUNN_BENCH_HIDDEN=1 measures the same with the window out of sight, which should cost almost nothing.
 @Test(.enabled(if: requested != nil)) @MainActor func stageCost() async throws {
     let name = "TunnTests." + UUID().uuidString
     let store = try #require(UserDefaults(suiteName: name))
@@ -84,12 +85,14 @@ private func processInstructions() -> Double {
         let ticker = Timer(timeInterval: 1.0 / 30, repeats: true) { _ in
             MainActor.assumeIsolated {
                 let now = CACurrentMediaTime() - started
-                music.playbackPosition = 20 + now
+                if WindowVisibility.isVisible(window) { music.playbackPosition = 20 + now }
                 audio.bass = 0.4 + 0.4 * sin(now * 6)
                 audio.beatPulse = max(0, sin(now * 12))
             }
         }
         RunLoop.main.add(ticker, forMode: .common)
+        let isHidden = ProcessInfo.processInfo.environment["TUNN_BENCH_HIDDEN"] != nil
+        if isHidden { try await Task.sleep(for: .seconds(1)); window.orderOut(nil) }
         // Every change to what is on screen ends in a layout pass, so this counts the frames SwiftUI makes.
         var frames = 0
         let observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, 0) { _, _ in frames += 1 }

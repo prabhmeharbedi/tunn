@@ -129,8 +129,8 @@ struct DesktopPlayerView: View {
     // MARK: - 2. Vinyl Turntable
 
     private var vinylView: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !music.isPlaying)) { timeline in
-            let deg = (timeline.date.timeIntervalSinceReferenceDate * 28.0).truncatingRemainder(dividingBy: 360)
+        LiveTimeline(fps: 30, isPlaying: music.isPlaying) { date in
+            let deg = (date.timeIntervalSinceReferenceDate * 28.0).truncatingRemainder(dividingBy: 360)
 
             HStack(spacing: 14) {
                 ZStack {
@@ -224,7 +224,7 @@ struct DesktopPlayerView: View {
                 .foregroundStyle(.white)
                 .lineLimit(1)
             // Live mini 4-bar beat equalizer
-            TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !music.isPlaying)) { _ in
+            LiveTimeline(fps: 20, isPlaying: music.isPlaying) { _ in
                 HStack(spacing: 2.5) {
                     ForEach(0..<4, id: \.self) { i in
                         let h = max(4, CGFloat(audio.spectrum[min(i * 4, 23)]) * 18)

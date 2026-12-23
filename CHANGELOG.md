@@ -18,6 +18,7 @@
 
 ### Fixed
 - The app does about half the work it did before while a song plays, or less, so it no longer stutters on large screens.
+- Tunn stops drawing when its window is covered, minimized or on another desktop.
 - Long lyric lines no longer overlap each other.
 - Serif lyrics no longer show twice for a moment when the line changes.
 - The cover and lyrics stay together in the middle of wide screens.

@@ -115,7 +115,8 @@ final class MusicMonitor: ObservableObject {
     }
 
     private func tickSmoothPosition() {
-        guard isPlaying, currentTrack.duration > 0 else { return }
+        // With no window to see, the once-a-second check of the player is enough.
+        guard isPlaying, WindowVisibility.isAnyWindowVisible else { return }
         playbackPosition = clock.position(at: CACurrentMediaTime(), duration: currentTrack.duration)
     }
 
