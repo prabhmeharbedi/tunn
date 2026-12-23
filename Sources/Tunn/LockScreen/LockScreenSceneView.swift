@@ -102,6 +102,8 @@ private struct LockScreenClock: View {
                     .contentTransition(.numericText())
             }
             .foregroundStyle(color)
+            // Pale covers would swallow the numbers.
+            .shadow(color: .black.opacity(0.5), radius: height * 0.016)
         }
     }
 }

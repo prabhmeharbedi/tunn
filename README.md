@@ -10,7 +10,7 @@
 
 <p align="center">Free · macOS 14.2 or later · Apple silicon and Intel</p>
 
-<p align="center"><img src="docs/demo.webp" width="960" alt="Tunn playing three songs: lyrics light up word by word beside the cover, over moving pictures, a nebula and a vinyl record"></p>
+<p align="center"><img src="docs/demo.webp" width="960" alt="Tunn playing seven songs: lyrics behind the person on the cover, in the stars, around a record, in the rain, filling the screen, falling, and on the lock screen"></p>
 
 ## What it does
 
