@@ -11,7 +11,7 @@
 ### Changed
 - New installs start with Behind the Cover and Neon Rim. If you still used the old defaults, Classic Karaoke and Ribbon, you move to the new ones once. You can switch back in Settings.
 - Party Mode moves to a new scene for every song.
-- Scenes need about an eighth of the processor work of the old default look.
+- Most scenes need far less processor work than the old default look. They use more memory.
 
 ### Fixed
 - Standby no longer pushes its clock and buttons off a wide screen.
