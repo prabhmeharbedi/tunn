@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 @testable import Tunn
 
@@ -72,4 +73,16 @@ func coverAndLyricsAreCentered(size: CGSize, isVinyl: Bool) {
     #expect(command(49, " ", [.control, .option]) == nil && command(0, "a") == nil)
     #expect(Set(PlayerCommand.allCases.map(\.keys)).count == PlayerCommand.allCases.count)
     #expect(StageBackdropMode.pureBlack.following == .gallery && StageBackdropMode.gallery.following == .liquidSilk)
+}
+
+/// Words turn italic as they are sung. If that made them narrower, a line could lose a row halfway through.
+@Test(arguments: LyricStyle.allCases.filter(\.reservesItalic)) @MainActor func singingAWordNeverResizesIt(style: LyricStyle) {
+    for word in ["Nobody", "home", "windows", "ਨੱਚਦੇ", "f"] {
+        let sizes = [false, true].map { italic in
+            NSHostingView(rootView: LyricWordBox(text: word, style: style, size: 40, design: .serif) {
+                Text(word).font(.system(size: 40, weight: style.wordWeight, design: .serif)).italic(italic).fixedSize()
+            }).fittingSize
+        }
+        #expect(abs(sizes[0].width - sizes[1].width) < 0.01, "\(word): \(sizes)")
+    }
 }

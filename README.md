@@ -1,8 +1,14 @@
-# Tunn
+<h1 align="center">Tunn</h1>
 
-Synced lyrics, ambient light and living artwork for the music playing on your Mac. A free, native macOS app for Spotify and Apple Music.
+<p align="center">Synced lyrics, ambient light and living artwork for the music playing on your Mac.<br>A free, native macOS app for Spotify and Apple Music.</p>
 
-![Tunn showing a song's lyrics beside its cover, over a moving picture made from the cover](docs/stage.png)
+<p align="center">
+  <a href="https://github.com/prabhmeharbedi/tunn/releases/latest/download/Tunn.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-C155E8?style=for-the-badge&logo=apple&logoColor=white" height="44" alt="Download Tunn for Mac"></a>
+</p>
+
+<p align="center">Free · macOS 14.2 or later · Apple silicon and Intel</p>
+
+<p align="center"><img src="docs/demo.webp" width="960" alt="Tunn playing three songs: lyrics light up word by word beside the cover, over moving pictures, a nebula and a vinyl record"></p>
 
 ## What it does
 
@@ -18,9 +24,7 @@ Lyrics come from [LRCLIB](https://lrclib.net), a community database. When a song
 
 ## Install
 
-### Download
-
-Download the DMG from the [latest release](https://github.com/prabhmeharbedi/tunn/releases/latest) and drag Tunn into Applications. Tunn is not notarized by Apple, so macOS blocks it the first time:
+[**Download Tunn.dmg**](https://github.com/prabhmeharbedi/tunn/releases/latest/download/Tunn.dmg), open it and drag Tunn into Applications. You do not need to clone anything. Tunn is not notarized by Apple, so macOS blocks it the first time:
 
 1. Open Tunn. When macOS shows a warning, click **Done**, not **Move to Trash**.
 2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
@@ -31,18 +35,6 @@ You do this once for each version you install. Only do it for a copy from this p
 ### Update
 
 Tunn tells you when a new version is out. Click **Download**, quit Tunn, then drag the new copy into Applications and replace the old one. Your settings stay. macOS may ask for the same permissions again.
-
-### Build from source
-
-You need macOS 14.2 or later, the Xcode Command Line Tools (`xcode-select --install`) with the macOS 26 SDK, and the Spotify or Apple Music desktop app.
-
-```bash
-git clone https://github.com/prabhmeharbedi/tunn.git
-cd tunn
-./build.sh
-```
-
-This builds the app, replaces any copy in `/Applications`, and opens it. Use `./build.sh --no-install` to only build it, or `scripts/make-dmg.sh` to make a DMG in `dist`.
 
 ## Party Mode
 
@@ -109,6 +101,18 @@ From any app:
 - Audio FX changes pitch and tone, not tempo. A live stream cannot be slowed without falling behind the player.
 - Some songs have no timed lyrics, or only lyrics for a different version.
 
+## Build it yourself
+
+You need macOS 14.2 or later, the Xcode Command Line Tools (`xcode-select --install`) with the macOS 26 SDK, and the Spotify or Apple Music desktop app.
+
+```bash
+git clone https://github.com/prabhmeharbedi/tunn.git
+cd tunn
+./build.sh
+```
+
+This builds the app, replaces any copy in `/Applications`, and opens it. Use `./build.sh --no-install` to only build it, or `scripts/make-dmg.sh` to make a DMG in `dist`.
+
 ## Contribute
 
 Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), or look at the [open issues](https://github.com/prabhmeharbedi/tunn/issues). [SYNC.md](SYNC.md) covers how timing works.
@@ -118,5 +122,7 @@ Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](C
 Made by Prabhmehar Bedi · [Instagram](https://www.instagram.com/prabhmeharbedi/) · [LinkedIn](https://www.linkedin.com/in/prabhmeharbedi/)
 
 [GPL-3.0](LICENSE). You can use, change and share Tunn. If you distribute a changed version, you must share its source under the same license.
+
+The demo uses public-domain pictures: *The Great Wave* by Hokusai, *The Starry Night* by Van Gogh, and the Cosmic Cliffs by NASA, ESA, CSA and STScI. Its songs are made up.
 
 Tunn is not affiliated with Spotify, Apple, Philips or Signify.

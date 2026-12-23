@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: ./scripts/test.sh
       - run: TUNN_VERSION="${GITHUB_REF_NAME#v}" ./scripts/make-dmg.sh
+      # The README links to this name, so it must stay the same in every release.
+      - run: cp dist/Tunn-*.dmg dist/Tunn.dmg
       - run: gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.sha256 --draft --verify-tag --title "Tunn ${GITHUB_REF_NAME#v}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

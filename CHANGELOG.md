@@ -19,6 +19,7 @@
 ### Fixed
 - The app does about half the work it did before while a song plays, or less, so it no longer stutters on large screens.
 - Long lyric lines no longer overlap each other.
+- Serif lyrics no longer show twice for a moment when the line changes.
 - The cover and lyrics stay together in the middle of wide screens.
 - Pausing Apple Music no longer switches to a paused song in Spotify.
 - Covers for Apple Music songs are only used if the title and artist match.

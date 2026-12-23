@@ -311,7 +311,8 @@ struct StillLyricLine: View {
     }
 }
 
-/// Some styles change weight or slant while a word is sung. This keeps room for the widest form, so the line never rewraps.
+/// Some styles change weight or slant while a word is sung. This keeps room for the upright and the
+/// slanted form, whichever is wider, so the line never rewraps.
 struct LyricWordBox<Content: View>: View {
     let text: String
     let style: LyricStyle
@@ -322,12 +323,14 @@ struct LyricWordBox<Content: View>: View {
     var body: some View {
         if style.reservesItalic {
             ZStack(alignment: .leading) {
-                Text(text)
-                    .font(.system(size: size, weight: style.wordWeight, design: design))
-                    .italic()
-                    .fixedSize()
-                    .hidden()
-                    .accessibilityHidden(true)
+                ForEach([false, true], id: \.self) { italic in
+                    Text(text)
+                        .font(.system(size: size, weight: style.wordWeight, design: design))
+                        .italic(italic)
+                        .fixedSize()
+                        .hidden()
+                        .accessibilityHidden(true)
+                }
                 content()
             }
         } else {
